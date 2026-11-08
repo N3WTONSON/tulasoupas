@@ -1215,6 +1215,11 @@ html.kbnav .pj-cat:focus,html.kbnav .pj-seg button:focus,html.kbnav .pj-mini:foc
 @media (max-aspect-ratio:1/1){ .pj-choices.n3{grid-template-columns:1fr} .pj-row2{grid-template-columns:1fr} }
 .pj-hi{display:inline-block;-webkit-text-fill-color:initial;color:#fff;background:none;filter:drop-shadow(0 0 14px rgba(139,92,246,.6))}
 .pj-perso-pg.mix{font-size:.98vw;font-size:clamp(11px,min(.98vw,1.78vh),26px);gap:1.4vh;padding-top:2vh}.pj-perso-pg.mix .pj-box{gap:1.3vh;padding:1.8vh 2vw}.pj-perso-pg.mix .pj-cats{gap:.5em}
+/* questions : cadre fixe, texte ajusté par fitText() ; lignes équilibrées */
+.tvmain>h2.qtext{flex:1 1 0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;margin:0}
+.qtext,.rq-text,.pq{text-wrap:balance;overflow-wrap:anywhere;hyphens:auto}
+.rq-text[data-len="l"]{font-size:1.3rem}.rq-text[data-len="xl"]{font-size:1.15rem}.rq-text[data-len="xxl"]{font-size:1rem}
+.pq[data-len="l"]{font-size:.92em}.pq[data-len="xl"]{font-size:.82em}.pq[data-len="xxl"]{font-size:.72em}
 </style>
 </head>
 <body>
@@ -1537,11 +1542,36 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 var SAVE_KEY = "qb_game";
+/* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
+var LIVE_KEY = "qb_live";
+var resumable = function (sv) { return !!(sv && sv.phase && sv.phase !== "lobby" && sv.phase !== "end" && Date.now() - sv.at < 15 * 60e3 && sv.players && sv.players.length); };
+function liveMark(on) { try {
+    if (on)
+        sessionStorage.setItem(LIVE_KEY, H.code || "1");
+    else
+        sessionStorage.removeItem(LIVE_KEY);
+}
+catch (e) { } }
+function autoResume() {
+    var sv = store.get(SAVE_KEY, null);
+    var mark = null;
+    try {
+        mark = sessionStorage.getItem(LIVE_KEY);
+    }
+    catch (e) { }
+    if (!resumable(sv) || !mark || window.__noAuto)
+        return false;
+    startHost(sv);
+    setTimeout(function () { return toast("♻️ Partie reprise automatiquement là où elle s'était arrêtée"); }, 400);
+    return true;
+}
 /* ===================== ACCUEIL ===================== */
 function home() {
+    if (autoResume())
+        return;
     var sv = store.get(SAVE_KEY, null);
     var canResume = sv && sv.phase && Date.now() - sv.at < 6 * 3600e3 && sv.players && sv.players.length;
-    app.innerHTML = "\n  <div class=\"home\"><div class=\"home-card\">\n    <img class=\"logo\" src=\"logo.png\" alt=\"TuL\u2019asOuPas ?\">\n    <p>L'\u00E9cran TV affiche les questions, chacun r\u00E9pond sur son t\u00E9l\u00E9phone.</p>\n    ".concat(GAMES.me() ? "<div class=\"adminid\">\uD83D\uDC64 Animateur : <b>".concat(esc(GAMES.me()), "</b> <button class=\"ios-tip\" id=\"aid\">changer</button></div>") : "<button class=\"adminid ask\" id=\"aid\">\uD83D\uDC64 Animateur ? <b>Identifiez-vous</b> pour retrouver vos parties sur tous vos appareils<small class=\"staffhint\">Staff : nom \u00AB Staff \u00BB</small></button>", "\n    <div class=\"stack\">\n      ").concat(canResume ? "<button class=\"btn\" id=\"resume\">\u267B\uFE0F Reprendre la partie (code ".concat(esc(sv.code), ", ").concat(sv.players.length, " joueurs)</button>") : '', "\n      <button class=\"btn ").concat(canResume ? 'ghost' : '', "\" id=\"host\">\uD83D\uDCFA ").concat(canResume ? 'Nouvelle partie' : 'Lancer la partie (animateur)', "</button>\n      <button class=\"btn ghost\" id=\"libre\">\uD83E\uDD16 Libre-service (sans animateur)</button>\n      <button class=\"btn ghost\" id=\"edq\">\uD83D\uDEE0\uFE0F Cr\u00E9er / modifier mes quiz</button>\n      <button class=\"btn ghost\" id=\"ssn\">\uD83C\uDFC6 Classement de la saison</button>\n      <details class=\"more-menu\" id=\"mmenu\"><summary class=\"btn ghost\">\u2630 Plus d'options</summary>\n        <div class=\"mm-list\">\n          <button class=\"btn ghost\" id=\"solo\">\uD83D\uDCF1 Mode \u00E9cran unique (tablette)</button>\n          <button class=\"btn ghost\" id=\"mgp\">\uD83D\uDCC2 Mes parties</button>\n          <button class=\"btn ghost\" id=\"rmt\">\uD83C\uDF9B\uFE0F T\u00E9l\u00E9commande animateur</button>\n        </div>\n      </details>\n      <a class=\"btn ghost \" href=\"guide.html\" target=\"_blank\" rel=\"noopener\" data-guide>\uD83D\uDCD6 Mode d'emploi staff</a>\n      <div class=\"sep\">\u2014 ou \u2014</div>\n      <div class=\"joinrow\"><input id=\"code\" maxlength=\"4\" placeholder=\"CODE\" autocomplete=\"off\"><button class=\"btn ghost\" id=\"join\">Rejoindre</button></div>\n    </div>\n    <div id=\"staffsave\"></div>\n    ").concat(IS_IOS && !APP_MODE ? '<button class="ios-tip" id="iostip">📲 Installer l\'appli : plein écran sur iPhone et iPad</button>' : '', "\n    <p class=\"legal\">").concat(EVIN, "<br><a href=\"conditions.html\" target=\"_blank\">Conditions d'utilisation</a></p>\n  </div></div>");
+    app.innerHTML = "\n  <div class=\"home\"><div class=\"home-card\">\n    <img class=\"logo\" src=\"logo.png\" alt=\"TuL\u2019asOuPas ?\">\n    <p>L'\u00E9cran TV affiche les questions, chacun r\u00E9pond sur son t\u00E9l\u00E9phone.</p>\n    ".concat(GAMES.me() ? "<div class=\"adminid\">\uD83D\uDC64 Animateur : <b>".concat(esc(GAMES.me()), "</b> <button class=\"ios-tip\" id=\"aid\">changer</button></div>") : "<button class=\"adminid ask\" id=\"aid\">\uD83D\uDC64 Animateur ? <b>Identifiez-vous</b> pour retrouver vos parties sur tous vos appareils<small class=\"staffhint\">Staff : nom \u00AB Staff \u00BB</small></button>", "\n    <div class=\"stack\">\n      ").concat(canResume ? "<button class=\"btn\" id=\"resume\">\u267B\uFE0F Reprendre la partie (code ".concat(esc(sv.code), ", ").concat(sv.players.length, " joueurs)</button>") : '', "\n      <button class=\"btn ").concat(canResume ? 'ghost' : '', "\" id=\"host\">\uD83D\uDCFA ").concat(canResume ? 'Nouvelle partie' : 'Lancer la partie (animateur)', "</button>\n      <button class=\"btn ghost\" id=\"libre\">\uD83E\uDD16 Libre-service (sans animateur)</button>\n      <button class=\"btn ghost\" id=\"edq\">\uD83D\uDEE0\uFE0F Cr\u00E9er / modifier mes quiz</button>\n      <button class=\"btn ghost\" id=\"ssn\">\uD83C\uDFC6 Classement de la saison</button>\n      <details class=\"more-menu\" id=\"mmenu\"><summary class=\"btn ghost\">\u2630 Plus d'options</summary>\n        <div class=\"mm-list\">\n          <button class=\"btn ghost\" id=\"solo\">\uD83D\uDCF1 Mode \u00E9cran unique (tablette)</button>\n          <button class=\"btn ghost\" id=\"mgp\">\uD83D\uDCC2 Mes parties</button>\n          <button class=\"btn ghost\" id=\"rmt\">\uD83C\uDF9B\uFE0F T\u00E9l\u00E9commande animateur</button>\n        </div>\n      </details>\n      <a class=\"btn ghost \" href=\"guide.html\" target=\"_blank\" rel=\"noopener\" data-guide>\uD83D\uDCD6 Mode d'emploi staff</a>\n      <div class=\"sep\">\u2014 ou \u2014</div>\n      <div class=\"joinrow\"><input id=\"code\" maxlength=\"4\" placeholder=\"CODE\" autocomplete=\"off\"><button class=\"btn ghost\" id=\"join\">Rejoindre</button></div>\n    </div>\n    <div id=\"staffsave\"></div>\n    ").concat(IS_IOS && !APP_MODE ? '<button class="ios-tip" id="iostip">📲 Installer l\'appli : plein écran sur iPhone et iPad</button>' : '', "\n    <p class=\"legal\"><a href=\"conditions.html\" target=\"_blank\">Conditions d'utilisation</a></p>\n  </div></div>");
     $("#host").onclick = function () { return chooseScreen(function () { return store.del(SAVE_KEY); }); };
     $("#solo").onclick = function () { goFS(); store.del(SAVE_KEY); startHost(null, "ecran"); };
     $("#libre").onclick = function () { goFS(); store.del(SAVE_KEY); H.libre = true; startHost(null, "ecran"); };
@@ -1609,6 +1639,7 @@ var leftMs = function () { return H.ytWait ? H.settings.time * 1000 : Math.max(0
 var boardDue = function () { return (H.qi + 1) % 5 === 0; };
 var joinUrl = function () { return location.origin + location.pathname + "?room=" + H.code; };
 function saveGame() {
+    liveMark(!window.__leaving && H.phase !== "lobby" && H.phase !== "end");
     store.set(SAVE_KEY, { at: Date.now(), code: H.code, phase: H.phase, qs: H.qs, qi: H.qi, src: H.src, mode: H.mode, gid: H.gid, seasonDone: H.seasonDone, libre: !!H.libre, lnext: H.lnext || "", lkind: H.lkind || "",
         elapsed: H.phase === "question" && !H.ytWait ? Date.now() - H.qStart : 0, ytWait: H.phase === "question" && H.ytWait,
         answers: __spreadArray([], __read(H.answers), false), lastGain: __spreadArray([], __read(H.lastGain), false),
@@ -2623,9 +2654,43 @@ function ytStop() { dzStop(); clearTimeout(YTP.dzT); clearTimeout(YTP.ytT); YTP.
 }
 catch (e) { } if (YTP.box)
     YTP.box.classList.add("hidden"); YTP.key = ""; }
+/* mémoire : détruit les lecteurs YouTube (iframes), le cadre et le son Deezer / Apple.
+   Appelé en salle d'attente, en fin de partie, et toutes les 8 vidéos YouTube (les TV / box faibles saturent sinon) */
+function ytFree() {
+    try {
+        ytStop();
+    }
+    catch (e) { }
+    try {
+        ytPreStop();
+    }
+    catch (e) { }
+    [YTP.p, YTP.pre].forEach(function (pl) { try {
+        pl && pl.destroy && pl.destroy();
+    }
+    catch (e) { } });
+    YTP.p = YTP.pre = null;
+    YTP.preKey = "";
+    YTP.preOk = false;
+    YTP.cur = null;
+    YTP.key = "";
+    YTP.uses = 0;
+    if (YTP.box) {
+        YTP.box.querySelectorAll("iframe").forEach(function (f) { try {
+            f.src = "about:blank";
+        }
+        catch (e) { } });
+        YTP.box.remove();
+    }
+    YTP.box = YTP.fp = YTP.fpre = null;
+    var g = $("#ytgo");
+    if (g)
+        g.remove();
+}
 function ytSync(T) {
     var here = T && T.ytHere !== false;
     YTP.vol = T && T.mute ? 0 : (T && T.vol != null ? +T.vol : 100);
+    YTP.noyt = !!(T && T.noyt);
     try {
         if (YTP.p && YTP.p.setVolume)
             YTP.p.setVolume(YTP.vol);
@@ -2640,6 +2705,9 @@ function ytSync(T) {
     if (!on) {
         if (YTP.key || (YTP.box && !YTP.box.classList.contains("hidden")))
             ytStop();
+        var idle = !T || T.phase === "lobby" || T.phase === "end" || !here;
+        if (YTP.box && (idle || (YTP.uses || 0) >= 8 && !YTP.want && !DZ.want))
+            ytFree(); // libère la mémoire entre deux extraits
         ytPre(T, here);
         return;
     }
@@ -2683,6 +2751,16 @@ function ytNew(host, c, muted, cue) {
     return new YT.Player(host, { width: "100%", height: "100%", videoId: c.id, playerVars: v,
         events: { onReady: function (e) { return ytReady(e.target); }, onStateChange: function (e) { return ytState(e.target, e.data); }, onError: function (e) { return ytErr(e.target); } } });
 }
+/* pas de pub audible : le lecteur reste muet tant que la vraie musique (bonne vidéo, bon moment) ne joue pas */
+function ytVol(pl) { try {
+    if (YTP.started && !YTP.adMute) {
+        pl.unMute();
+        pl.setVolume(YTP.vol == null ? 100 : YTP.vol);
+    }
+    else
+        pl.mute();
+}
+catch (_) { } }
 function ytReady(pl) {
     if (pl === YTP.pre) {
         try {
@@ -2693,9 +2771,8 @@ function ytReady(pl) {
         catch (_) { }
         return;
     } // préchargement : lecture muette jusqu'au début de l'extrait
+    ytVol(pl);
     try {
-        pl.unMute();
-        pl.setVolume(YTP.vol == null ? 100 : YTP.vol);
         pl.playVideo();
     }
     catch (_) { }
@@ -2739,6 +2816,8 @@ function ytContent() {
         if (!ytWin("yt"))
             return;
         YTP.started = true;
+        YTP.adMute = false;
+        ytVol(pl);
         ytStarted();
         return;
     }
@@ -2750,7 +2829,7 @@ function ytContent() {
 }
 /* surveillance de l'extrait (toutes les 0,5 s) : relance s'il se met en pause ou s'arrête trop tôt, recharge s'il reste
    bloqué en mise en mémoire tampon, recale s'il démarre au début de la vidéo, et l'arrête pile à la fin prévue */
-function ytMonStart() { clearInterval(YTP.mon); YTP.stall = 0; YTP.reload = 0; YTP.resum = 0; YTP.fix = 0; YTP.off = 0; YTP.kick = 0; YTP.mon = setInterval(ytMonitor, 500); }
+function ytMonStart() { clearInterval(YTP.mon); YTP.adMute = false; YTP.stall = 0; YTP.reload = 0; YTP.resum = 0; YTP.fix = 0; YTP.off = 0; YTP.kick = 0; YTP.mon = setInterval(ytMonitor, 500); }
 function ytMonitor() {
     var pl = YTP.p, c = YTP.cur;
     if (!YTP.want || !pl || !c) {
@@ -2773,6 +2852,20 @@ function ytMonitor() {
     var now = Date.now();
     if (st === 1) {
         YTP.stall = 0;
+        // pub au milieu de l'extrait (autre vidéo, ou lecture hors de la plage prévue) : son coupé jusqu'au retour de la musique
+        if (YTP.started) {
+            var vid = null;
+            try {
+                var vd = pl.getVideoData && pl.getVideoData();
+                vid = vd && vd.video_id;
+            }
+            catch (_) { }
+            var ad = (vid && vid !== c.id) || (t != null && (t < c.s - 2.5 || t > c.e + 3));
+            if (ad !== !!YTP.adMute) {
+                YTP.adMute = ad;
+                ytVol(pl);
+            }
+        }
         if (t != null && YTP.started && t >= c.e) {
             YTP.want = false;
             try {
@@ -2822,9 +2915,9 @@ function ytMonitor() {
                 YTP.reload = 1;
                 try {
                     pl.loadVideoById({ videoId: c.id, startSeconds: Math.max(c.s, t || 0) });
-                    pl.unMute();
                 }
                 catch (e) { }
+                ytVol(pl);
             }
             else
                 ytFallback();
@@ -2840,9 +2933,8 @@ function ytMonitor() {
     }
     if (now - YTP.kick >= 1000) {
         YTP.kick = now;
+        ytVol(pl);
         try {
-            pl.unMute();
-            pl.setVolume(YTP.vol == null ? 100 : YTP.vol);
             pl.playVideo();
         }
         catch (e) { }
@@ -2892,7 +2984,7 @@ function dzFind(dz) {
 }
 function dzFind1(dz) {
     return __awaiter(this, void 0, void 0, function () {
-        var a, t, _a, _b, q, hit, e_4_1;
+        var a, t, _a, _b, q, hit_1, e_4_1, hit;
         var e_4, _c;
         return __generator(this, function (_d) {
             switch (_d.label) {
@@ -2908,9 +3000,11 @@ function dzFind1(dz) {
                     q = _b.value;
                     return [4 /*yield*/, dzJsonp(q)];
                 case 3:
-                    hit = (_d.sent()).find(function (x) { return dzMatch(x, dz); });
-                    if (hit)
-                        return [2 /*return*/, hit.preview];
+                    hit_1 = (_d.sent()).find(function (x) { return dzMatch(x, dz); });
+                    if (hit_1) {
+                        DZ.srcOf[hit_1.preview] = "Deezer";
+                        return [2 /*return*/, hit_1.preview];
+                    }
                     _d.label = 4;
                 case 4:
                     _b = _a.next();
@@ -2926,9 +3020,33 @@ function dzFind1(dz) {
                     }
                     finally { if (e_4) throw e_4.error; }
                     return [7 /*endfinally*/];
-                case 8: return [2 /*return*/, null];
+                case 8: return [4 /*yield*/, itJsonp("".concat(a, " ").concat(t))];
+                case 9:
+                    hit = (_d.sent()).map(function (r) { return ({ preview: r.previewUrl, artist: { name: r.artistName }, title: r.trackName, title_short: r.trackName }); }).find(function (x) { return dzMatch(x, dz); });
+                    if (hit) {
+                        DZ.srcOf[hit.preview] = "Apple Music";
+                        return [2 /*return*/, hit.preview];
+                    }
+                    return [2 /*return*/, null];
             }
         });
+    });
+}
+DZ.srcOf = {};
+function itJsonp(q) {
+    return new Promise(function (res) {
+        var cb = "__it" + (++DZ.n) + "_" + Date.now(), s = document.createElement("script");
+        var done = false;
+        var fin = function (r) { if (done)
+            return; done = true; window[cb] = function () { }; setTimeout(function () { try {
+            delete window[cb];
+        }
+        catch (e) { } }, 15000); s.remove(); res(r); };
+        window[cb] = function (d) { return fin((d && d.results) || []); };
+        s.onerror = function () { return fin([]); };
+        setTimeout(function () { return fin([]); }, 6000);
+        s.src = "https://itunes.apple.com/search?media=music&entity=song&limit=15&country=FR&callback=" + cb + "&term=" + encodeURIComponent(q);
+        document.head.appendChild(s);
     });
 }
 function dzPlay(c) {
@@ -2960,7 +3078,7 @@ function dzPlay(c) {
                         var g = $("#ytgo");
                         if (g)
                             g.classList.add("hidden");
-                        dzBadge(true);
+                        dzBadge(true, DZ.srcOf[url] || "Deezer");
                         if (!DZ.started) {
                             DZ.started = true;
                             YTP.started = true;
@@ -3020,7 +3138,7 @@ function dzPlay(c) {
         });
     });
 }
-function dzBadge(on) {
+function dzBadge(on, src) {
     var e = $("#dzbadge");
     if (!on) {
         if (e)
@@ -3031,7 +3149,7 @@ function dzBadge(on) {
         return;
     e = document.createElement("div");
     e.id = "dzbadge";
-    e.textContent = "🎵 Extrait : Deezer";
+    e.textContent = "🎵 Extrait : " + (src || "Deezer");
     e.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:70;background:#1d1714cc;color:#fbead3;font:600 13px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;pointer-events:none";
     document.body.appendChild(e);
 }
@@ -3056,6 +3174,8 @@ function ytPreload(n, cueOnly) {
                     c = { id: n.yt, s: n.ys || 0, e: (n.ys || 0) + (n.yd || 20) }, k = c.id + "|" + c.s, mode = cueOnly ? "cue" : "buf";
                     if (n.dz)
                         dzFind(n.dz);
+                    if (YTP.noyt)
+                        return [2 /*return*/]; // zéro pub : on ne prépare jamais de vidéo YouTube
                     if (YTP.preKey === k && (YTP.preMode === "buf" || mode === "cue"))
                         return [2 /*return*/];
                     if (YTP.preKey === k && YTP.pre && typeof YTP.pre.playVideo === "function") { // déjà préparée : on passe à la mise en mémoire (lecture muette)
@@ -3148,7 +3268,7 @@ catch (_) { } }
 /* L'extrait est joué par Deezer en premier (extrait officiel de 30 s, démarrage immédiat, aucune pub).
    S'il n'a pas démarré au bout de 3 s, YouTube prend la main. Le premier des deux qui joue vraiment garde la
    main : l'autre est coupé, jamais deux musiques en même temps. */
-var DZ_FIRST_MS = 3000;
+var DZ_FIRST_MS = 4000;
 function ytPlay() {
     var c = YTP.cur;
     if (!c)
@@ -3159,12 +3279,17 @@ function ytPlay() {
     clearTimeout(YTP.ytT);
     if (c.dz && !c.dzBad) {
         c.dzTried = true;
+        YTP.want = false;
+        clearInterval(YTP.mon);
+        YTP.mon = 0;
+        clearTimeout(YTP.wt); // l'ancien extrait YouTube ne doit pas être relancé par la surveillance
         try {
             YTP.p && YTP.p.pauseVideo && YTP.p.pauseVideo();
         }
         catch (e) { }
-        YTP.ytT = setTimeout(function () { if (YTP.cur === c && !c.src)
-            ytStart(c); }, DZ_FIRST_MS); // Deezer trop lent : YouTube
+        if (!YTP.noyt)
+            YTP.ytT = setTimeout(function () { if (YTP.cur === c && !c.src)
+                ytStart(c); }, DZ_FIRST_MS); // Deezer / Apple trop lent : YouTube
         dzPlay(c).then(function (ok) { if (!ok && YTP.cur === c && !c.src) {
             c.dzBad = true;
             clearTimeout(YTP.ytT);
@@ -3210,6 +3335,11 @@ function ytStart(c) {
                 case 0:
                     if (!c || c.src || YTP.cur !== c)
                         return [2 /*return*/];
+                    if (YTP.noyt) {
+                        toast("🎵 Extrait sans pub introuvable pour cette question : le chrono part quand même");
+                        ytGiveUp(false);
+                        return [2 /*return*/];
+                    } // option « zéro pub »
                     if (c.dzo) {
                         ytGiveUp(true);
                         return [2 /*return*/];
@@ -3238,6 +3368,7 @@ function ytStart(c) {
                     if (YTP.cur !== c || c.src)
                         return [2 /*return*/];
                     ytBox();
+                    YTP.uses = (YTP.uses || 0) + 1;
                     preSt = -9;
                     try {
                         preSt = YTP.pre && YTP.pre.getPlayerState ? YTP.pre.getPlayerState() : -9;
@@ -3264,9 +3395,8 @@ function ytStart(c) {
                             op && op.mute && op.mute();
                         }
                         catch (e) { }
+                        ytVol(YTP.p);
                         try {
-                            YTP.p.unMute();
-                            YTP.p.setVolume(YTP.vol == null ? 100 : YTP.vol);
                             YTP.p.seekTo(c.s, true);
                             YTP.p.playVideo();
                         }
@@ -3289,9 +3419,9 @@ function ytStart(c) {
                     else {
                         try {
                             YTP.p.loadVideoById({ videoId: c.id, startSeconds: c.s });
-                            YTP.p.unMute();
                         }
                         catch (e) { }
+                        ytVol(YTP.p);
                         ytWatch();
                     }
                     ytMonStart();
@@ -3358,7 +3488,7 @@ function ytWatch() {
         try {
             var st = YTP.p.getPlayerState();
             if (st !== 1 && st !== 0 && st !== 3) {
-                YTP.p.unMute();
+                ytVol(YTP.p);
                 YTP.p.playVideo();
             }
         }
@@ -3377,7 +3507,7 @@ function ytWatch() {
 function ytLoadUI(n) {
     var o = document.createElement("div");
     o.className = "ytload";
-    o.innerHTML = "<div class=\"ytl-card\"><h2>\uD83C\uDFA7 Pr\u00E9paration du blind test</h2><p>Chargement et v\u00E9rification des extraits YouTube\u2026</p><div class=\"ytl-bar\"><i></i></div><p class=\"ytl-n\">0 / ".concat(n, "</p><p class=\"ytl-sfx\">\uD83D\uDD14 Bruitages : v\u00E9rification\u2026</p><button class=\"btn ghost sm\" type=\"button\" id=\"ytlskip\">Passer et lancer la partie</button></div>");
+    o.innerHTML = "<div class=\"ytl-card\"><h2>\uD83C\uDFA7 Pr\u00E9paration du blind test</h2><p>Recherche des extraits sans publicit\u00E9 et v\u00E9rification\u2026</p><div class=\"ytl-bar\"><i></i></div><p class=\"ytl-n\">0 / ".concat(n, "</p><p class=\"ytl-sfx\">\uD83D\uDD14 Bruitages : v\u00E9rification\u2026</p><button class=\"btn ghost sm\" type=\"button\" id=\"ytlskip\">Passer et lancer la partie</button></div>");
     document.body.appendChild(o);
     var api = { upd: function (d, tot, bad) { o.querySelector(".ytl-bar i").style.width = Math.round(d / tot * 100) + "%"; o.querySelector(".ytl-n").textContent = "".concat(d, " / ").concat(tot) + (bad ? " \u00B7 ".concat(bad, " indisponible").concat(bad > 1 ? "s" : "") : ""); }, sfx: function (t) { o.querySelector(".ytl-sfx").textContent = t; if (typeof H !== "undefined")
             H.sfxReport = t; }, close: function () { o.remove(); }, onSkip: null };
@@ -3472,66 +3602,113 @@ var sfxReport = function (r) { return r.bad.length ? "\u26A0\uFE0F Bruitages : "
     : r.blocked ? "⚠️ Bruitages chargés, mais le navigateur bloque le son : cliquez une fois dans la page" : "\u2713 Bruitages : ".concat(r.ok, "/").concat(r.total, " pr\u00EAts"); };
 function ytPrepare(list) {
     return __awaiter(this, void 0, void 0, function () {
-        var ui, done, bad, dzN, skip, finish, e_9, queue, players, worker, sfxP, ws, i, sr;
+        var ui, done, bad, dzN, adN, skip, noyt, finish, queue, players, ytOk, getChecker, worker, sfxP, ws, i, sr;
         var _this = this;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
                     H.preparing = true;
                     ui = ytLoadUI(list.length);
-                    done = 0, bad = 0, dzN = 0, skip = false;
+                    done = 0, bad = 0, dzN = 0, adN = 0, skip = false;
+                    noyt = !!H.settings.noyt;
                     finish = function () { ui.close(); H.preparing = false; };
-                    _a.label = 1;
-                case 1:
-                    _a.trys.push([1, 3, , 4]);
-                    return [4 /*yield*/, ytApi()];
-                case 2:
-                    _a.sent();
-                    return [3 /*break*/, 4];
-                case 3:
-                    e_9 = _a.sent();
-                    finish();
-                    toast("🎵 YouTube injoignable : les extraits seront chargés pendant la partie");
-                    return [2 /*return*/];
-                case 4:
                     queue = list.slice(), players = [];
+                    ytOk = null;
+                    getChecker = function () { return __awaiter(_this, void 0, void 0, function () { var e_9, p; return __generator(this, function (_a) {
+                        switch (_a.label) {
+                            case 0:
+                                if (!(ytOk === null)) return [3 /*break*/, 4];
+                                _a.label = 1;
+                            case 1:
+                                _a.trys.push([1, 3, , 4]);
+                                return [4 /*yield*/, ytApi()];
+                            case 2:
+                                _a.sent();
+                                ytOk = true;
+                                return [3 /*break*/, 4];
+                            case 3:
+                                e_9 = _a.sent();
+                                ytOk = false;
+                                return [3 /*break*/, 4];
+                            case 4:
+                                if (!ytOk)
+                                    return [2 /*return*/, null];
+                                return [4 /*yield*/, ytChecker()];
+                            case 5:
+                                p = _a.sent();
+                                players.push(p);
+                                return [2 /*return*/, p];
+                        }
+                    }); }); };
                     worker = function () { return __awaiter(_this, void 0, void 0, function () {
-                        var pl, q, r, r2, _a;
-                        return __generator(this, function (_b) {
-                            switch (_b.label) {
-                                case 0: return [4 /*yield*/, ytChecker()];
+                        var pl, q, free, _a, r, _b, r2, _c;
+                        return __generator(this, function (_d) {
+                            switch (_d.label) {
+                                case 0:
+                                    pl = null;
+                                    _d.label = 1;
                                 case 1:
-                                    pl = _b.sent();
-                                    players.push(pl);
-                                    _b.label = 2;
-                                case 2:
-                                    if (!(queue.length && !skip)) return [3 /*break*/, 9];
+                                    if (!(queue.length && !skip)) return [3 /*break*/, 15];
                                     q = queue.shift();
-                                    if (q.dz)
-                                        dzFind(q.dz); // l'adresse de l'extrait Deezer est prête avant la partie
-                                    return [4 /*yield*/, ytProbe(pl, q.yt, q.ys)];
+                                    if (!q.dz) return [3 /*break*/, 3];
+                                    return [4 /*yield*/, dzFind(q.dz)];
+                                case 2:
+                                    _a = _d.sent();
+                                    return [3 /*break*/, 4];
                                 case 3:
-                                    r = _b.sent();
-                                    if (!(r === "bad" && q.yt2)) return [3 /*break*/, 5];
-                                    return [4 /*yield*/, ytProbe(pl, q.yt2, q.ys)];
+                                    _a = null;
+                                    _d.label = 4;
                                 case 4:
-                                    r2 = _b.sent();
+                                    free = _a;
+                                    if (free) {
+                                        adN++;
+                                        done++;
+                                        ui.upd(done, list.length, bad);
+                                        return [3 /*break*/, 1];
+                                    }
+                                    if (noyt) {
+                                        q.ytBad = true;
+                                        bad++;
+                                        done++;
+                                        ui.upd(done, list.length, bad);
+                                        return [3 /*break*/, 1];
+                                    } // option « zéro pub » : pas de YouTube
+                                    if (!!pl) return [3 /*break*/, 6];
+                                    return [4 /*yield*/, getChecker()];
+                                case 5:
+                                    pl = _d.sent();
+                                    _d.label = 6;
+                                case 6:
+                                    if (!pl) return [3 /*break*/, 8];
+                                    return [4 /*yield*/, ytProbe(pl, q.yt, q.ys)];
+                                case 7:
+                                    _b = _d.sent();
+                                    return [3 /*break*/, 9];
+                                case 8:
+                                    _b = "timeout";
+                                    _d.label = 9;
+                                case 9:
+                                    r = _b;
+                                    if (!(r === "bad" && q.yt2)) return [3 /*break*/, 11];
+                                    return [4 /*yield*/, ytProbe(pl, q.yt2, q.ys)];
+                                case 10:
+                                    r2 = _d.sent();
                                     if (r2 !== "bad") {
                                         q.yt = q.yt2;
                                         delete q.yt2;
                                         r = r2;
                                     }
-                                    _b.label = 5;
-                                case 5:
-                                    if (!(r === "bad")) return [3 /*break*/, 8];
-                                    _a = q.dz;
-                                    if (!_a) return [3 /*break*/, 7];
+                                    _d.label = 11;
+                                case 11:
+                                    if (!(r === "bad")) return [3 /*break*/, 14];
+                                    _c = q.dz;
+                                    if (!_c) return [3 /*break*/, 13];
                                     return [4 /*yield*/, dzFind(q.dz)];
-                                case 6:
-                                    _a = (_b.sent());
-                                    _b.label = 7;
-                                case 7:
-                                    if (_a) {
+                                case 12:
+                                    _c = (_d.sent());
+                                    _d.label = 13;
+                                case 13:
+                                    if (_c) {
                                         q.dzo = true;
                                         dzN++;
                                     }
@@ -3539,12 +3716,12 @@ function ytPrepare(list) {
                                         q.ytBad = true;
                                         bad++;
                                     }
-                                    _b.label = 8;
-                                case 8:
+                                    _d.label = 14;
+                                case 14:
                                     done++;
                                     ui.upd(done, list.length, bad);
-                                    return [3 /*break*/, 2];
-                                case 9: return [2 /*return*/];
+                                    return [3 /*break*/, 1];
+                                case 15: return [2 /*return*/];
                             }
                         });
                     }); };
@@ -3552,13 +3729,13 @@ function ytPrepare(list) {
                     if (H.settings.sfx === false)
                         ui.sfx("🔕 Bruitages coupés dans les réglages");
                     ws = [];
-                    for (i = 0; i < Math.min(3, list.length); i++)
+                    for (i = 0; i < Math.min(TV_APP ? 1 : 2, list.length); i++)
                         ws.push(worker());
                     return [4 /*yield*/, Promise.race([Promise.all(ws.concat([sfxP])), new Promise(function (r) { ui.onSkip = function () { skip = true; r(); }; })])];
-                case 5:
+                case 1:
                     _a.sent();
                     return [4 /*yield*/, Promise.race([sfxP, new Promise(function (r) { return setTimeout(function () { return r(null); }, 50); })])];
-                case 6:
+                case 2:
                     sr = _a.sent();
                     if (sr && (sr.bad.length || sr.blocked))
                         setTimeout(function () { return toast(sfxReport(sr)); }, 600);
@@ -3569,7 +3746,7 @@ function ytPrepare(list) {
                         pl._box.remove(); });
                     if (bad) {
                         H.qs = H.qs.filter(function (q) { return !q.ytBad; });
-                        toast("\uD83C\uDFB5 ".concat(bad, " extrait").concat(bad > 1 ? "s" : "", " illisible").concat(bad > 1 ? "s" : "", " retir\u00E9").concat(bad > 1 ? "s" : "", " de la partie"));
+                        toast(noyt ? "\uD83C\uDFB5 ".concat(bad, " extrait").concat(bad > 1 ? "s" : "", " sans version sans pub retir\u00E9").concat(bad > 1 ? "s" : "", " de la partie") : "\uD83C\uDFB5 ".concat(bad, " extrait").concat(bad > 1 ? "s" : "", " illisible").concat(bad > 1 ? "s" : "", " retir\u00E9").concat(bad > 1 ? "s" : "", " de la partie"));
                     }
                     if (dzN)
                         setTimeout(function () { return toast("\uD83C\uDFB5 ".concat(dzN, " extrait").concat(dzN > 1 ? "s" : "", " jou\u00E9").concat(dzN > 1 ? "s" : "", " par Deezer (YouTube ne les lit pas)")); }, bad ? 2500 : 0);
@@ -3839,7 +4016,6 @@ function subsOf(cat) {
     return _subs[cat] || {};
 }
 /* Loi Évin : thèmes liés à l'alcool décochés par défaut, message sanitaire affiché avec chaque question qui en parle */
-var EVIN = "L'abus d'alcool est dangereux pour la santé, à consommer avec modération.";
 var ALC_THEMES = ["vin/Vins & vignobles", "vin/Bières & spiritueux", "vin/Cocktails & apéro"];
 var ALC_RE = /\b(vins?|bières?|alcool(s|is[ée]e?s?)?|whiske?y|vodka|gin|tequila|cocktails?|champagnes?|liqueurs?|apéritifs?|spiritueux|cognac|armagnac|calvados|pastis|absinthe|sak[ée]|cépages?|vignobles?|brass(er|erie|é)|houblon|ivre|ivresse|kir|mojito|spritz|cidre|eau-de-vie)\b/i;
 var isAlc = function (x) { return ALC_RE.test(x.q + " " + ((x.a || [])[0] || "")); };
@@ -3867,7 +4043,7 @@ function themePickerHTML(sel) {
         return "".concat(k === DECADES[0] ? '<div class="tp-group">🎉 Soirées décennies</div>' : '').concat(k === BLIND.find(function (b) { return Object.keys(subsOf(b)).length; }) ? '<div class="tp-group">🎧 Blind test <small>(extraits joués par la régie)</small></div>' : '', "<div class=\"tp-cat\"><button type=\"button\" class=\"tp-c ").concat(n === subs.length ? 'on' : n ? 'part' : '', "\" data-c=\"").concat(k, "\"><span class=\"tp-box\"></span>").concat(esc(v), "</button>\n      <div class=\"tp-subs\">").concat(subs.map(function (_a) {
             var _b = __read(_a, 2), s = _b[0], c = _b[1];
             return "<button type=\"button\" class=\"chip-s ".concat(sel.has(k + "/" + s) ? 'on' : '', " ").concat(ALC_THEMES.includes(k + "/" + s) ? 'alc' : '', "\" data-s=\"").concat(esc(k + "/" + s), "\">").concat(esc(s), " <small>").concat(c, "</small></button>");
-        }).join(""), "</div>").concat(k === "vin" ? '<p class="tp-note">🔞 Vins, bières, spiritueux et cocktails : thèmes à cocher volontairement (public majeur). Le message « ' + EVIN + ' » s\'affiche avec ces questions.</p>' : '', "</div>");
+        }).join(""), "</div>").concat(k === "vin" ? '<p class="tp-note">🔞 Vins, bières, spiritueux et cocktails : thèmes à cocher volontairement (public majeur).</p>' : '', "</div>");
     }).join(""), "</div>");
 }
 function bindThemePicker(root, sel, onChange) {
@@ -4181,7 +4357,7 @@ function displayState() {
     var r = ranking(), q = H.qs[H.qi], showCorrect = H.phase === "reveal" || H.phase === "leaderboard";
     return { t: "dstate", code: H.code, url: joinUrl(), phase: H.phase, view: H.view || "", online: H.online, turn: HAS_TURN, info: quizInfo(), src: H.src || "",
         time: H.settings.time, ctl: H.mode === "ecran", auto: !!(H.settings.auto || H.libre),
-        libre: H.libre ? Object.assign(libreInfo(), { end: H.phase === "end" && H.lendAt ? Math.max(0, H.lendAt - Date.now()) : null }) : null, paused: !!H.paused, gid: H.gid || "", sfx: H.settings.sfx !== false, mus: H.settings.mus !== false, mvol: H.settings.mvol == null ? 60 : H.settings.mvol, mute: !!H.settings.mute, vol: H.settings.vol == null ? 100 : H.settings.vol, svol: H.settings.svol == null ? 80 : H.settings.svol, zap: H.phase === "leaderboard" ? H.zap || null : null, rsfx: H.phase === "reveal" && q ? q.sfx || "" : "",
+        libre: H.libre ? Object.assign(libreInfo(), { end: H.phase === "end" && H.lendAt ? Math.max(0, H.lendAt - Date.now()) : null }) : null, paused: !!H.paused, gid: H.gid || "", sfx: H.settings.sfx !== false, mus: H.settings.mus !== false, mvol: H.settings.mvol == null ? 60 : H.settings.mvol, mute: !!H.settings.mute, noyt: !!H.settings.noyt, vol: H.settings.vol == null ? 100 : H.settings.vol, svol: H.settings.svol == null ? 80 : H.settings.svol, zap: H.phase === "leaderboard" ? H.zap || null : null, rsfx: H.phase === "reveal" && q ? q.sfx || "" : "",
         players: r.map(function (p) { return ({ pid: p.pid, name: p.name, av: p.av, col: p.col, on: p.connected, score: p.score, rank: p.rank, gain: H.lastGain.get(p.pid) || 0, rd: !!p.ready, idle: idleLeft(p), ans: H.answers.has(p.pid) }); }),
         qi: H.qi, total: H.qs.length, q: q ? { c: q.c, q: q.q, info: q.info || "", alc: !!q.alc, yt: q.yt || "", yt2: q.yt2 || "", ys: q.ys || 0, yd: ytDur(), dz: q.dz || null, dzo: !!q.dzo, img: q.img || "", full: showCorrect ? q.full || "" : "", choices: q.choices, correct: showCorrect ? q.correct : -1 } : null, ytn: H.ytN || 0, nx: nxYt(), nxImg: (H.qs[H.qi + 1] || {}).img || "", ytHere: H.mode === "regie" ? (sndTarget() === "ecran" && H.ytFb !== H.qi) : (sndTarget() === "host" || H.ytFb === H.qi), snd: sndTarget(), counts: counts, answered: H.answers.size, connected: connectedCount(),
         endsIn: H.phase === "question" ? leftMs() : 0, wait: H.phase === "question" && H.ytWait, board: boardDue(),
@@ -4643,30 +4819,66 @@ function sfxSync(phase, qi, here, gid, rsfx, on, vol, zap) {
     else if (phase !== "end")
         SFX.stop("acclamations");
 }
-/* le texte de l'écran se réduit tout seul s'il ne tient pas dans son cadre (vieux navigateurs de TV / projecteur, polices Windows…) */
-function fitBox(box, el) {
-    if (!box || !el)
+/* ===== taille du texte des questions : toujours la plus grande qui tient dans son cadre =====
+   recherche dichotomique (9 essais) entre min et max × la taille prévue par le CSS ; recalcul automatique quand le cadre
+   change de taille (ResizeObserver), quand les polices arrivent, et à chaque nouvelle question */
+function fitText(box, el, opt) {
+    if (!box || !el || !box.isConnected)
         return;
+    var o = Object.assign({ min: .38, max: 1.12 }, opt || {});
     el.style.fontSize = "";
-    var f = 1;
-    var over = function () { return box.scrollHeight > box.clientHeight + 2 || el.scrollHeight > el.clientHeight + 2 && getComputedStyle(el).overflow !== "visible"; };
-    while (over() && f > 0.35) {
-        f -= 0.05;
-        el.style.fontSize = f.toFixed(2) + "em";
+    var base = parseFloat(getComputedStyle(el).fontSize) || 16;
+    var self = box === el, scroll = getComputedStyle(el).overflow !== "visible";
+    var fits = function () { return box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1
+        && (self || !scroll || (el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)); };
+    var lo = o.min, hi = o.max, best = o.min;
+    for (var i = 0; i < 9; i++) {
+        var m = (lo + hi) / 2;
+        el.style.fontSize = (base * m).toFixed(1) + "px";
+        if (fits()) {
+            best = m;
+            lo = m;
+        }
+        else
+            hi = m;
     }
+    el.style.fontSize = (base * best).toFixed(1) + "px";
 }
+var fitBox = function (box, el) { return fitText(box, el); }; // ancien nom
+var FIT_RO = null, fitBusy = false;
 function fitTV() {
+    if (fitBusy)
+        return;
+    fitBusy = true;
     try {
+        var jobs_1 = [];
         var L = app.querySelector(".listen");
         if (L)
-            fitBox(L, L.querySelector(".listen-txt"));
-        app.querySelectorAll(".qrow:not(.pic)").forEach(function (r) { return fitBox(r, r.querySelector("h2.qtext")); });
+            jobs_1.push([L, L.querySelector(".listen-txt")]);
+        app.querySelectorAll(".qrow:not(.pic)").forEach(function (r) { return jobs_1.push([r, r.querySelector("h2.qtext")]); });
         var P_1 = app.querySelector(".picleft");
         if (P_1)
-            fitBox(P_1, P_1);
+            jobs_1.push([P_1, P_1, { max: 1 }]);
+        app.querySelectorAll(".tvmain > h2.qtext").forEach(function (h) { return jobs_1.push([h, h]); });
+        jobs_1.forEach(function (_a) {
+            var _b = __read(_a, 3), b = _b[0], e = _b[1], o = _b[2];
+            return fitText(b, e, o);
+        });
+        if (window.ResizeObserver) {
+            if (!FIT_RO)
+                FIT_RO = new ResizeObserver(function () { cancelAnimationFrame(FIT_RO.raf); FIT_RO.raf = requestAnimationFrame(fitTV); });
+            FIT_RO.disconnect();
+            jobs_1.forEach(function (_a) {
+                var _b = __read(_a, 1), b = _b[0];
+                return FIT_RO.observe(b);
+            });
+        }
     }
     catch (e) { }
+    fitBusy = false;
 }
+/* régie et téléphones : taille selon la longueur de la question */
+var qLen = function (t) { var n = String(t || "").length; return n < 70 ? "" : n < 120 ? "l" : n < 180 ? "xl" : "xxl"; };
 var fitT = 0;
 window.addEventListener("resize", function () { clearTimeout(fitT); fitT = setTimeout(fitTV, 120); });
 if (document.fonts && document.fonts.ready)
@@ -4773,7 +4985,7 @@ function renderDisplay(T) {
     }
     else if (T.phase === "lobby") {
         var local = location.protocol === "file:" || /^(localhost|127\.)/.test(location.hostname);
-        app.innerHTML = "<div class=\"tv lobby\">".concat(dHead(T), "\n      <div class=\"lobby-grid\">\n        <section class=\"joincard\"><div class=\"kicker\">Scannez pour jouer</div><div id=\"qrslot\"></div>\n          <div class=\"code\">ou code <b>").concat(esc(T.code), "</b></div>\n          ").concat(local ? '<div class="warn">⚠️ Page ouverte en local : les téléphones ne pourront pas rejoindre. Ouvre la version en ligne (GitHub Pages).</div>' : '', "</section>\n        <section class=\"players\"><h2 id=\"pcount\">").concat(T.players.length ? "".concat(T.players.length, " joueur").concat(T.players.length > 1 ? 's' : '', " ").concat(T.libre ? 'connecté' : 'prêt').concat(T.players.length > 1 ? 's' : '') : "En attente des joueurs…", "</h2>\n          ").concat(T.libre ? dLibre(T) : '', "\n          <div class=\"chips\" id=\"chips\">").concat(T.players.map(function (p) { return "<button class=\"chip ".concat(p.on ? '' : 'off', "\" data-pid=\"").concat(esc(p.pid), "\" style=\"--pc:").concat(okCol(p.col), "\">").concat(avHTML(p)).concat(esc(p.name)).concat(T.libre && p.rd ? ' <span class="rdy">✋</span>' : T.libre && p.idle != null ? ' <span class="rdy">⏳</span>' : '', "</button>"); }).join(""), "</div>\n          ").concat(T.prizes ? "<div class=\"lprizes\"><h3>\uD83C\uDF81 \u00C0 gagner ce soir</h3><div class=\"lpl\">".concat(T.prizes.map(function (x, i) { return x ? "<div class=\"lpz p".concat(i + 1, "\"><span class=\"md\">").concat(["🥇", "🥈", "🥉"][i], "</span><span class=\"pt\">").concat(esc(x), "</span></div>") : ''; }).join(""), "</div></div>") : '', "\n          ").concat(T.lseason ? "<div class=\"lseason\"><h3>\uD83C\uDFC6 ".concat(esc(T.seasonName || "Classement de la saison"), "</h3>").concat(T.lseason.length ? "<div class=\"lsl\">".concat(T.lseason.map(function (x, i) { return "<div class=\"lsr ".concat(x.here ? 'here' : '', "\" style=\"--pc:").concat(okCol(x.c), ";animation-delay:").concat(i * 60, "ms\"><span class=\"rk\">").concat(x.rank, "</span>").concat(avHTML({ av: x.av, col: x.c }), "<span class=\"nm\">").concat(esc(x.n), "</span>").concat(x.here ? '<span class="hb">ce soir</span>' : '', "<span class=\"sc\">").concat(x.pts, " pts</span></div>"); }).join(""), "</div>") : '<p class="muted">Pas encore de points cette saison : la première partie lance le classement !</p>', "</div>") : '', "</section>\n      </div>\n      <div class=\"lobby-foot\"><span id=\"qinfo\" class=\"muted\">").concat(esc(T.info), "</span><span class=\"evin sm\">").concat(EVIN, "</span></div></div>");
+        app.innerHTML = "<div class=\"tv lobby\">".concat(dHead(T), "\n      <div class=\"lobby-grid\">\n        <section class=\"joincard\"><div class=\"kicker\">Scannez pour jouer</div><div id=\"qrslot\"></div>\n          <div class=\"code\">ou code <b>").concat(esc(T.code), "</b></div>\n          ").concat(local ? '<div class="warn">⚠️ Page ouverte en local : les téléphones ne pourront pas rejoindre. Ouvre la version en ligne (GitHub Pages).</div>' : '', "</section>\n        <section class=\"players\"><h2 id=\"pcount\">").concat(T.players.length ? "".concat(T.players.length, " joueur").concat(T.players.length > 1 ? 's' : '', " ").concat(T.libre ? 'connecté' : 'prêt').concat(T.players.length > 1 ? 's' : '') : "En attente des joueurs…", "</h2>\n          ").concat(T.libre ? dLibre(T) : '', "\n          <div class=\"chips\" id=\"chips\">").concat(T.players.map(function (p) { return "<button class=\"chip ".concat(p.on ? '' : 'off', "\" data-pid=\"").concat(esc(p.pid), "\" style=\"--pc:").concat(okCol(p.col), "\">").concat(avHTML(p)).concat(esc(p.name)).concat(T.libre && p.rd ? ' <span class="rdy">✋</span>' : T.libre && p.idle != null ? ' <span class="rdy">⏳</span>' : '', "</button>"); }).join(""), "</div>\n          ").concat(T.prizes ? "<div class=\"lprizes\"><h3>\uD83C\uDF81 \u00C0 gagner ce soir</h3><div class=\"lpl\">".concat(T.prizes.map(function (x, i) { return x ? "<div class=\"lpz p".concat(i + 1, "\"><span class=\"md\">").concat(["🥇", "🥈", "🥉"][i], "</span><span class=\"pt\">").concat(esc(x), "</span></div>") : ''; }).join(""), "</div></div>") : '', "\n          ").concat(T.lseason ? "<div class=\"lseason\"><h3>\uD83C\uDFC6 ".concat(esc(T.seasonName || "Classement de la saison"), "</h3>").concat(T.lseason.length ? "<div class=\"lsl\">".concat(T.lseason.map(function (x, i) { return "<div class=\"lsr ".concat(x.here ? 'here' : '', "\" style=\"--pc:").concat(okCol(x.c), ";animation-delay:").concat(i * 60, "ms\"><span class=\"rk\">").concat(x.rank, "</span>").concat(avHTML({ av: x.av, col: x.c }), "<span class=\"nm\">").concat(esc(x.n), "</span>").concat(x.here ? '<span class="hb">ce soir</span>' : '', "<span class=\"sc\">").concat(x.pts, " pts</span></div>"); }).join(""), "</div>") : '<p class="muted">Pas encore de points cette saison : la première partie lance le classement !</p>', "</div>") : '', "</section>\n      </div>\n      <div class=\"lobby-foot\"><span id=\"qinfo\" class=\"muted\">").concat(esc(T.info), "</span></div></div>");
         $("#qrslot").appendChild(dQR(T.url));
         if (T.ctl)
             app.querySelectorAll(".chip").forEach(function (c) { return c.onclick = function () { var p = H.players.get(c.dataset.pid); if (p && confirm("Exclure \u00AB ".concat(p.name, " \u00BB ?")))
@@ -4785,7 +4997,7 @@ function renderDisplay(T) {
         var side = dSide(T);
         app.innerHTML = "<div class=\"tv ".concat(pic ? 'haspic' : '', "\">").concat(dHead(T), "\n      <div class=\"tvbody ").concat(side ? '' : 'noside', "\"><div class=\"tvmain\">\n      <div class=\"qtop\"><span class=\"pill\">").concat(esc(q.c), "</span><span>Question ").concat(T.qi + 1, " / ").concat(T.total, "</span><span class=\"answered\"><b id=\"ans\">").concat(T.answered, "</b> / <span id=\"tot\">").concat(T.connected, "</span> r\u00E9ponses</span></div>\n      ").concat(q.yt ? "<div class=\"listen\"><div class=\"ytslot ytart\"><span>\u266A</span></div><div class=\"listen-txt\"><div class=\"eq\" aria-hidden=\"true\">".concat(EQ_BARS, "</div><h2>").concat(T.wait ? "🎵 Ça arrive…" : "🎵 Écoutez…", "</h2><p class=\"qsub\">").concat(esc(q.q), "</p></div></div>")
             : pic ? "<div class=\"picgrid\"><div class=\"picleft\"><h2 class=\"qtext\">".concat(esc(q.q), "</h2>").concat(timerHTML).concat(dCounts(T, false), "</div>").concat(picHTML(q.img), "</div>")
-                : "<h2 class=\"qtext\">".concat(esc(q.q), "</h2>"), "\n      ").concat(pic ? '' : "<div class=\"qzone n".concat(q.choices.length, "\">").concat(timerHTML).concat(dCounts(T, false), "</div>"), "\n      ").concat(q.alc ? "<p class=\"evin\">".concat(EVIN, "</p>") : '', "\n      </div>").concat(side, "</div>\n      <div class=\"tvfoot\">").concat(credit).concat(dCtl(T, "Dévoiler ▶", "rv")).concat(q.yt && T.ctl && T.ytHere ? '<button class="ctl" id="ytre2" type="button">🔁 Extrait</button>' : '<span class="credit"></span>', "</div></div>");
+                : "<h2 class=\"qtext\">".concat(esc(q.q), "</h2>"), "\n      ").concat(pic ? '' : "<div class=\"qzone n".concat(q.choices.length, "\">").concat(timerHTML).concat(dCounts(T, false), "</div>"), "\n      </div>").concat(side, "</div>\n      <div class=\"tvfoot\">").concat(credit).concat(dCtl(T, "Dévoiler ▶", "rv")).concat(q.yt && T.ctl && T.ytHere ? '<button class="ctl" id="ytre2" type="button">🔁 Extrait</button>' : '<span class="credit"></span>', "</div></div>");
         var yr2 = $("#ytre2");
         if (yr2)
             yr2.onclick = function () { ytReplay(); };
@@ -4809,7 +5021,7 @@ function renderDisplay(T) {
     else if (T.phase === "reveal") {
         var q = T.q, last = T.qi >= T.total - 1, pic = q.img && !q.yt;
         var side = dSide(T);
-        app.innerHTML = "<div class=\"tv reveal ".concat(pic ? 'haspic' : '', "\">").concat(dHead(T), "\n      <div class=\"tvbody ").concat(side ? '' : 'noside', "\"><div class=\"tvmain\">\n      <div class=\"qtop\"><span class=\"pill\">").concat(esc(q.c), "</span><span>Question ").concat(T.qi + 1, " / ").concat(T.total, "</span><span class=\"answered\"><b>").concat(T.answered, "</b> r\u00E9ponses</span></div>\n      ").concat(q.yt ? "<div class=\"qrow\"><h2 class=\"qtext\">".concat(esc(q.q), "</h2><div class=\"ytside\"><img class=\"ytslot ytthumb\" src=\"https://i.ytimg.com/vi/").concat(esc(q.yt), "/hqdefault.jpg\" alt=\"\"><p class=\"ytans\">\uD83C\uDFB5 ").concat(esc(q.full || q.choices[q.correct] || ""), "</p></div></div>") : pic ? "<div class=\"picgrid\"><div class=\"picleft\"><h2 class=\"qtext\">".concat(esc(q.q), "</h2>").concat(dCounts(T, true), "</div>").concat(picHTML(q.img, q.choices[q.correct]), "</div>") : "<h2 class=\"qtext\">".concat(esc(q.q), "</h2>"), "\n      ").concat(pic ? '' : dCounts(T, true), "\n      ").concat(q.info ? "<p class=\"anec tv-anec\">\uD83D\uDCA1 ".concat(esc(q.info), "</p>") : '', "\n      ").concat(q.alc ? "<p class=\"evin\">".concat(EVIN, "</p>") : '', "\n      </div>").concat(side, "</div>\n      <div class=\"tvfoot\">").concat(credit).concat(dCtl(T, last ? 'Résultats ▶' : T.board ? 'Classement ▶' : 'Question suivante ▶', "nx")).concat(dPause(T), "</div>\n      ").concat(T.roast ? "<div class=\"roast\" style=\"--pc:".concat(okCol(T.roast.col), "\">").concat(avHTML(T.roast), "<div><span>").concat(roastHTML(T.roast), "</span></div></div>") : '', "</div>");
+        app.innerHTML = "<div class=\"tv reveal ".concat(pic ? 'haspic' : '', "\">").concat(dHead(T), "\n      <div class=\"tvbody ").concat(side ? '' : 'noside', "\"><div class=\"tvmain\">\n      <div class=\"qtop\"><span class=\"pill\">").concat(esc(q.c), "</span><span>Question ").concat(T.qi + 1, " / ").concat(T.total, "</span><span class=\"answered\"><b>").concat(T.answered, "</b> r\u00E9ponses</span></div>\n      ").concat(q.yt ? "<div class=\"qrow\"><h2 class=\"qtext\">".concat(esc(q.q), "</h2><div class=\"ytside\"><img class=\"ytslot ytthumb\" src=\"https://i.ytimg.com/vi/").concat(esc(q.yt), "/hqdefault.jpg\" alt=\"\"><p class=\"ytans\">\uD83C\uDFB5 ").concat(esc(q.full || q.choices[q.correct] || ""), "</p></div></div>") : pic ? "<div class=\"picgrid\"><div class=\"picleft\"><h2 class=\"qtext\">".concat(esc(q.q), "</h2>").concat(dCounts(T, true), "</div>").concat(picHTML(q.img, q.choices[q.correct]), "</div>") : "<h2 class=\"qtext\">".concat(esc(q.q), "</h2>"), "\n      ").concat(pic ? '' : dCounts(T, true), "\n      ").concat(q.info ? "<p class=\"anec tv-anec\">\uD83D\uDCA1 ".concat(esc(q.info), "</p>") : '', "\n      </div>").concat(side, "</div>\n      <div class=\"tvfoot\">").concat(credit).concat(dCtl(T, last ? 'Résultats ▶' : T.board ? 'Classement ▶' : 'Question suivante ▶', "nx")).concat(dPause(T), "</div>\n      ").concat(T.roast ? "<div class=\"roast\" style=\"--pc:".concat(okCol(T.roast.col), "\">").concat(avHTML(T.roast), "<div><span>").concat(roastHTML(T.roast), "</span></div></div>") : '', "</div>");
     }
     else if (T.phase === "leaderboard") {
         var r_1 = T.players.slice(0, 8), z = T.zap, off_1 = z ? ZAP_MS : 0;
@@ -5882,7 +6094,7 @@ function settingsHTML(s, quizzes, nb, libre) {
     }).join(""), "</select></label>\n      </div></fieldset>") : '', "\n    <label>Nom du bar<input type=\"text\" data-k=\"bar\" value=\"").concat(esc(s.bar), "\" maxlength=\"24\" placeholder=\"ex. Le Comptoir\"></label>\n    <label>Quiz<select data-k=\"quiz\"><option value=\"builtin\">Banque de questions (").concat(nb, "), au choix des th\u00E8mes</option>").concat(quizzes.map(function (z) { return "<option value=\"".concat(esc(z.id), "\" ").concat(s.quiz === z.id ? 'selected' : '', ">").concat(esc(z.name), " (").concat(z.n, ")</option>"); }).join(""), "</select></label>\n    <details class=\"scats\" ").concat(s.quiz === "builtin" ? '' : 'hidden', "><summary>Th\u00E8mes : <b class=\"th-sum\">").concat(esc(themeSummary(new Set(themesOf(s)))), "</b> <span class=\"muted\">(modifier)</span></summary>").concat(themePickerHTML(new Set(themesOf(s))), "</details>\n    <div class=\"srow\">\n      <label>Questions<select data-k=\"n\">").concat([5, 10, 15, 20, 25, 30, 40].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.n ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "<option value=\"0\" ").concat(s.n === 0 ? 'selected' : '', ">Toutes</option></select></label>\n      <label>Temps<select data-k=\"time\">").concat([10, 15, 20, 30, 45, 60].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.time ? 'selected' : '', ">").concat(v, " s</option>"); }).join(""), "</select></label>\n    </div>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"auto\" ").concat(s.auto ? 'checked' : '', "> Encha\u00EEnement automatique</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"sfx\" ").concat(s.sfx !== false ? 'checked' : '', "> \uD83D\uDD14 Bruitages (tic-tac, gong, tambour, applaudissements\u2026)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mus\" ").concat(s.mus !== false ? 'checked' : '', "> \uD83C\uDFB6 Musiques d'ambiance (salle d'attente, r\u00E9flexion, classement, podium)</label>\n    <label class=\"vol\">\uD83C\uDFB6 Volume des musiques <input type=\"range\" data-k=\"mvol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.mvol == null ? 60 : s.mvol, "\"><b>").concat(s.mvol == null ? 60 : s.mvol, " %</b></label>\n    <label class=\"vol\">\uD83C\uDFB5 Volume des extraits <input type=\"range\" data-k=\"vol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.vol == null ? 100 : s.vol, "\"><b>").concat(s.vol == null ? 100 : s.vol, " %</b></label>\n    <label class=\"vol\">\uD83D\uDD14 Volume des bruitages <input type=\"range\" data-k=\"svol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.svol == null ? 80 : s.svol, "\"><b>").concat(s.svol == null ? 80 : s.svol, " %</b></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mute\" ").concat(s.mute ? 'checked' : '', "> \uD83D\uDD07 Couper tout le son (extraits et bruitages)</label>\n    <label>\uD83D\uDD0A Son du blind test<select data-k=\"son\">").concat([["auto", "Automatique : écran casté s'il y en a un"], ["regie", "Ordinateur de l'animateur"], ["ecran", "Écran TV (fenêtre ou onglet casté)"]].map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], l = _b[1];
         return "<option value=\"".concat(v, "\" ").concat((s.son || "auto") === v ? 'selected' : '', ">").concat(l, "</option>");
-    }).join(""), "</select></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"hideQ\" ").concat(s.hideQ ? 'checked' : '', "> Question seulement sur la TV (anti-triche)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"btTitle\" ").concat(s.btTitle ? 'checked' : '', "> \uD83C\uDFB5 Blind test : titre seulement, sans le nom de l'artiste <small class=\"muted\">(prochaine partie)</small></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"season\" ").concat(s.season !== false ? 'checked' : '', "> Compter les points pour la saison</label>\n    <fieldset class=\"prizes\"><legend>\uD83C\uDF81 Lots \u00E0 gagner <span class=\"muted\">(facultatif, affich\u00E9s sur la TV)</span></legend>\n      ").concat(["🥇 1er", "🥈 2e", "🥉 3e"].map(function (l, i) { return "<label class=\"prz\"><span>".concat(l, "</span><input type=\"text\" data-k=\"prize").concat(i + 1, "\" value=\"").concat(esc(((s.prizes || [])[i]) || ""), "\" maxlength=\"60\" placeholder=\"ex. ").concat(["Un cocktail sans alcool maison", "Une planche à partager", "Un café gourmand"][i], "\"></label>"); }).join(""), "\n    </fieldset>\n  </div>");
+    }).join(""), "</select></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"hideQ\" ").concat(s.hideQ ? 'checked' : '', "> Question seulement sur la TV (anti-triche)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"noyt\" ").concat(s.noyt ? 'checked' : '', "> \uD83D\uDEAB Blind test z\u00E9ro pub : jamais de YouTube (extraits Deezer / Apple Music uniquement)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"btTitle\" ").concat(s.btTitle ? 'checked' : '', "> \uD83C\uDFB5 Blind test : titre seulement, sans le nom de l'artiste <small class=\"muted\">(prochaine partie)</small></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"season\" ").concat(s.season !== false ? 'checked' : '', "> Compter les points pour la saison</label>\n    <fieldset class=\"prizes\"><legend>\uD83C\uDF81 Lots \u00E0 gagner <span class=\"muted\">(facultatif, affich\u00E9s sur la TV)</span></legend>\n      ").concat(["🥇 1er", "🥈 2e", "🥉 3e"].map(function (l, i) { return "<label class=\"prz\"><span>".concat(l, "</span><input type=\"text\" data-k=\"prize").concat(i + 1, "\" value=\"").concat(esc(((s.prizes || [])[i]) || ""), "\" maxlength=\"60\" placeholder=\"ex. ").concat(["Un cocktail sans alcool maison", "Une planche à partager", "Un café gourmand"][i], "\"></label>"); }).join(""), "\n    </fieldset>\n  </div>");
 }
 function bindSettings(root, apply) {
     root.querySelectorAll("[data-k]").forEach(function (el) {
@@ -5938,7 +6150,7 @@ function renderRegie() {
         if (s.phase === "reveal" && s.qi >= s.total - 1)
             SFX.get("acclamations");
     }
-    ytSync({ q: s.q, phase: s.phase, qi: s.qi, ytn: s.ytn, nx: s.nx, noBlur: true, ytHere: sndTarget() === "regie" || (H.ytFb === H.qi && ["question", "reveal"].includes(s.phase)), vol: hs.vol, mute: hs.mute, wait: s.wait, time: s.settings && s.settings.time, endsIn: s.phase === "question" ? Math.max(0, A.endsAt - Date.now()) : 0 });
+    ytSync({ q: s.q, phase: s.phase, qi: s.qi, ytn: s.ytn, nx: s.nx, noBlur: true, ytHere: sndTarget() === "regie" || (H.ytFb === H.qi && ["question", "reveal"].includes(s.phase)), vol: hs.vol, mute: hs.mute, noyt: !!hs.noyt, wait: s.wait, time: s.settings && s.settings.time, endsIn: s.phase === "question" ? Math.max(0, A.endsAt - Date.now()) : 0 });
 }
 var LOCALCONN = { admin: true, open: true, send: function (m) { if (m && m.t === "toast")
         toast(m.msg); }, on: function () { } };
@@ -5952,7 +6164,7 @@ function applySetting(k, v) {
         s.n = [0, 5, 10, 15, 20, 25, 30, 40].includes(+v) ? +v : 15;
     else if (k === "time")
         s.time = [10, 15, 20, 30, 45, 60].includes(+v) ? +v : 20;
-    else if (k === "auto" || k === "hideQ" || k === "season" || k === "sfx" || k === "mute" || k === "btTitle" || k === "mus")
+    else if (k === "auto" || k === "hideQ" || k === "season" || k === "sfx" || k === "mute" || k === "btTitle" || k === "mus" || k === "noyt")
         s[k] = !!v;
     else if (k === "vol" || k === "svol" || k === "mvol")
         s[k] = Math.max(0, Math.min(100, Math.round(+v || 0)));
@@ -6279,7 +6491,7 @@ function renderRemote() {
     var q = st.q, letters = SHAPES;
     if (st.phase === "question" || st.phase === "reveal") {
         var rev_1 = st.phase === "reveal", last = st.qi >= st.total - 1;
-        app.innerHTML = "<div class=\"rm\">".concat(top, "\n      <div class=\"rq-top\"><span class=\"pill sm\">").concat(esc(q.c), "</span><span>Question ").concat(st.qi + 1, "/").concat(st.total, "</span>").concat(rev_1 ? '' : "<span class=\"ptime\" id=\"rt\"></span>", "</div>\n      <h2 class=\"rq-text\">").concat(esc(q.q), "</h2>\n      <div class=\"rans\">").concat(q.choices.map(function (c, i) { return "<div class=\"ra c".concat(i, " ").concat(i === q.correct ? 'good' : '', "\"><span class=\"shape\">").concat(letters[i], "</span><span class=\"lbl\">").concat(esc(c), "</span>").concat(rev_1 ? "<b>".concat(st.counts[i], "</b>") : (i === q.correct ? '<b>✓</b>' : ''), "</div>"); }).join(""), "</div>\n      <p class=\"muted\">\uD83C\uDFA4 Bonne r\u00E9ponse : <b class=\"gold\">").concat(esc(q.choices[q.correct]), "</b> \u00B7 ").concat(st.answered, "/").concat(st.connected, " r\u00E9ponses</p>\n      ").concat(q.info ? "<p class=\"anec\">\uD83D\uDCA1 ".concat(esc(q.info), "</p>") : '', "\n      ").concat(q.yt && A.local ? "<div class=\"rg-yt\"><div class=\"ytslot ytart\"><span>\u266A</span></div><small>".concat(st.snd === "cast" ? "🔊 Le son de l'extrait sort de l'écran casté (TV)" : st.snd === "ecran" ? "🔊 Le son de l'extrait sort de la fenêtre écran TV" : "🔊 Le son de l'extrait sort de cet ordinateur (régie)", "</small></div>") : '', "\n      ").concat(q.yt ? "<div class=\"rmyt\">\uD83C\uDFB5 Blind test \u00B7 extrait de ".concat(q.yd || 15, " s \u00E0 partir de ").concat(fmtSecs(q.ys || 0), ", jou\u00E9 ").concat(st.snd === "cast" ? "par l'écran casté" : st.snd === "ecran" ? "par la fenêtre écran TV" : A.local ? "ici" : st.local ? "sur l'ordinateur de la régie" : "par l'écran", " \u00B7 <a href=\"").concat(ytUrl(q.yt, q.ys || 0), "\" target=\"_blank\" rel=\"noopener\">voir sur YouTube</a>").concat(rev_1 ? '' : ' <button class="btn ghost sm" id="ytre" type="button">🔁 Rejouer l\'extrait</button>', "</div>") : '', "\n      ").concat(q.img ? "<div class=\"rmyt rmimg\"><img src=\"".concat(esc(q.img), "\" alt=\"\" referrerpolicy=\"no-referrer\"><span>\uD83D\uDDBC\uFE0F Image affich\u00E9e sur l'\u00E9cran TV</span></div>") : '', "\n      ").concat(rev_1 && st.roast ? "<p class=\"roastline\">\uD83D\uDE05 Seul\u00B7e \u00E0 s'\u00EAtre tromp\u00E9\u00B7e : <b>".concat(esc(st.roast.name), "</b> \u2014 la vanne est \u00E0 l'\u00E9cran</p>") : '', "\n      ").concat(rTimes(st, rev_1), "\n      <div class=\"rbar\"><button class=\"btn big\" id=\"nx\">").concat(rev_1 ? (last ? 'Résultats finaux 🏆' : st.board ? 'Classement ▶' : 'Question suivante ▶') : 'Dévoiler la réponse ▶', "</button>").concat(pzBtn(st), "<button class=\"btn ghost sm\" id=\"stop\">\u23F9 Arr\u00EAter</button></div></div>");
+        app.innerHTML = "<div class=\"rm\">".concat(top, "\n      <div class=\"rq-top\"><span class=\"pill sm\">").concat(esc(q.c), "</span><span>Question ").concat(st.qi + 1, "/").concat(st.total, "</span>").concat(rev_1 ? '' : "<span class=\"ptime\" id=\"rt\"></span>", "</div>\n      <h2 class=\"rq-text\" data-len=\"").concat(qLen(q.q), "\">").concat(esc(q.q), "</h2>\n      <div class=\"rans\">").concat(q.choices.map(function (c, i) { return "<div class=\"ra c".concat(i, " ").concat(i === q.correct ? 'good' : '', "\"><span class=\"shape\">").concat(letters[i], "</span><span class=\"lbl\">").concat(esc(c), "</span>").concat(rev_1 ? "<b>".concat(st.counts[i], "</b>") : (i === q.correct ? '<b>✓</b>' : ''), "</div>"); }).join(""), "</div>\n      <p class=\"muted\">\uD83C\uDFA4 Bonne r\u00E9ponse : <b class=\"gold\">").concat(esc(q.choices[q.correct]), "</b> \u00B7 ").concat(st.answered, "/").concat(st.connected, " r\u00E9ponses</p>\n      ").concat(q.info ? "<p class=\"anec\">\uD83D\uDCA1 ".concat(esc(q.info), "</p>") : '', "\n      ").concat(q.yt && A.local ? "<div class=\"rg-yt\"><div class=\"ytslot ytart\"><span>\u266A</span></div><small>".concat(st.snd === "cast" ? "🔊 Le son de l'extrait sort de l'écran casté (TV)" : st.snd === "ecran" ? "🔊 Le son de l'extrait sort de la fenêtre écran TV" : "🔊 Le son de l'extrait sort de cet ordinateur (régie)", "</small></div>") : '', "\n      ").concat(q.yt ? "<div class=\"rmyt\">\uD83C\uDFB5 Blind test \u00B7 extrait de ".concat(q.yd || 15, " s \u00E0 partir de ").concat(fmtSecs(q.ys || 0), ", jou\u00E9 ").concat(st.snd === "cast" ? "par l'écran casté" : st.snd === "ecran" ? "par la fenêtre écran TV" : A.local ? "ici" : st.local ? "sur l'ordinateur de la régie" : "par l'écran", " \u00B7 <a href=\"").concat(ytUrl(q.yt, q.ys || 0), "\" target=\"_blank\" rel=\"noopener\">voir sur YouTube</a>").concat(rev_1 ? '' : ' <button class="btn ghost sm" id="ytre" type="button">🔁 Rejouer l\'extrait</button>', "</div>") : '', "\n      ").concat(q.img ? "<div class=\"rmyt rmimg\"><img src=\"".concat(esc(q.img), "\" alt=\"\" referrerpolicy=\"no-referrer\"><span>\uD83D\uDDBC\uFE0F Image affich\u00E9e sur l'\u00E9cran TV</span></div>") : '', "\n      ").concat(rev_1 && st.roast ? "<p class=\"roastline\">\uD83D\uDE05 Seul\u00B7e \u00E0 s'\u00EAtre tromp\u00E9\u00B7e : <b>".concat(esc(st.roast.name), "</b> \u2014 la vanne est \u00E0 l'\u00E9cran</p>") : '', "\n      ").concat(rTimes(st, rev_1), "\n      <div class=\"rbar\"><button class=\"btn big\" id=\"nx\">").concat(rev_1 ? (last ? 'Résultats finaux 🏆' : st.board ? 'Classement ▶' : 'Question suivante ▶') : 'Dévoiler la réponse ▶', "</button>").concat(pzBtn(st), "<button class=\"btn ghost sm\" id=\"stop\">\u23F9 Arr\u00EAter</button></div></div>");
         var yre = $("#ytre");
         if (yre)
             yre.onclick = function () { return rs({ t: "cmd", c: "replay" }); };
@@ -6587,7 +6799,7 @@ function phoneFSAuto() {
 }
 function playerJoin(editing) {
     phoneFSAuto();
-    app.innerHTML = "<div class=\"ph\">\n    <div class=\"ph-top\"><span class=\"kicker\">TuL\u2019asOuPas</span><span>Code ".concat(esc(ROOM), "</span></div>\n    <div class=\"ph-center join\">\n      ").concat(editing ? '' : '<img class="logo" src="logo.png" alt="TuL’asOuPas">', "\n      <div class=\"me-prev\" id=\"prev\"></div>\n      <form id=\"f\">\n        <label class=\"pick-lbl\" for=\"nm\">Ton nom de joueur</label>\n        <input type=\"text\" id=\"nm\" maxlength=\"16\" placeholder=\"Ton nom\" value=\"").concat(esc(P.name), "\" autocomplete=\"off\" required>\n        <div class=\"pick-lbl\">Ton avatar</div>\n        <div class=\"avgrid\" id=\"avs\">").concat(AVATARS.map(function (a) { return "<button type=\"button\" class=\"avb ".concat(a === okAv(P.av) ? 'on' : '', "\" data-a=\"").concat(a, "\" aria-label=\"").concat(esc(AVSVG[a][0]), "\" title=\"").concat(esc(AVSVG[a][0]), "\" style=\"--pc:").concat(okCol(P.col), "\">").concat(avSvg(a), "</button>"); }).join(""), "</div>\n        <div class=\"pick-lbl\">Ta couleur</div>\n        <div class=\"colrow\" id=\"cols\">").concat(COLORS.map(function (c) { return "<button type=\"button\" class=\"colb ".concat(c === P.col ? 'on' : '', "\" data-c=\"").concat(c, "\" style=\"background:").concat(c, ";color:").concat(c, "\" aria-label=\"Couleur\"></button>"); }).join(""), "</div>\n        ").concat(editing ? '' : "<details class=\"uidbox\" ".concat(myUid(false) ? '' : '', "><summary>\uD83D\uDD11 J'ai d\u00E9j\u00E0 un code joueur</summary><input id=\"uidin\" maxlength=\"9\" placeholder=\"ABCD-1234\" autocomplete=\"off\" value=\"").concat(esc(fmtUid(myUid(false))), "\"><small>Pour retrouver tes points de saison sur ce t\u00E9l\u00E9phone.</small></details>"), "\n        ").concat(editing ? '' : "<label class=\"cgu\"><input type=\"checkbox\" id=\"cgu\" ".concat(store.get("qb_cgu", "") === CGU_VERSION ? 'checked' : '', " required> <span>J'ai lu et j'accepte les <a href=\"conditions.html\" target=\"_blank\">conditions d'utilisation</a></span></label>"), "\n        <button class=\"btn\">").concat(editing ? 'Enregistrer' : 'C\'est parti !', "</button>\n        ").concat(editing ? '<button type="button" class="btn ghost" id="cancel">Annuler</button>' : '', "\n      </form>\n      <p class=\"legal\">").concat(EVIN, "</p>\n    </div></div>");
+    app.innerHTML = "<div class=\"ph\">\n    <div class=\"ph-top\"><span class=\"kicker\">TuL\u2019asOuPas</span><span>Code ".concat(esc(ROOM), "</span></div>\n    <div class=\"ph-center join\">\n      ").concat(editing ? '' : '<img class="logo" src="logo.png" alt="TuL’asOuPas">', "\n      <div class=\"me-prev\" id=\"prev\"></div>\n      <form id=\"f\">\n        <label class=\"pick-lbl\" for=\"nm\">Ton nom de joueur</label>\n        <input type=\"text\" id=\"nm\" maxlength=\"16\" placeholder=\"Ton nom\" value=\"").concat(esc(P.name), "\" autocomplete=\"off\" required>\n        <div class=\"pick-lbl\">Ton avatar</div>\n        <div class=\"avgrid\" id=\"avs\">").concat(AVATARS.map(function (a) { return "<button type=\"button\" class=\"avb ".concat(a === okAv(P.av) ? 'on' : '', "\" data-a=\"").concat(a, "\" aria-label=\"").concat(esc(AVSVG[a][0]), "\" title=\"").concat(esc(AVSVG[a][0]), "\" style=\"--pc:").concat(okCol(P.col), "\">").concat(avSvg(a), "</button>"); }).join(""), "</div>\n        <div class=\"pick-lbl\">Ta couleur</div>\n        <div class=\"colrow\" id=\"cols\">").concat(COLORS.map(function (c) { return "<button type=\"button\" class=\"colb ".concat(c === P.col ? 'on' : '', "\" data-c=\"").concat(c, "\" style=\"background:").concat(c, ";color:").concat(c, "\" aria-label=\"Couleur\"></button>"); }).join(""), "</div>\n        ").concat(editing ? '' : "<details class=\"uidbox\" ".concat(myUid(false) ? '' : '', "><summary>\uD83D\uDD11 J'ai d\u00E9j\u00E0 un code joueur</summary><input id=\"uidin\" maxlength=\"9\" placeholder=\"ABCD-1234\" autocomplete=\"off\" value=\"").concat(esc(fmtUid(myUid(false))), "\"><small>Pour retrouver tes points de saison sur ce t\u00E9l\u00E9phone.</small></details>"), "\n        ").concat(editing ? '' : "<label class=\"cgu\"><input type=\"checkbox\" id=\"cgu\" ".concat(store.get("qb_cgu", "") === CGU_VERSION ? 'checked' : '', " required> <span>J'ai lu et j'accepte les <a href=\"conditions.html\" target=\"_blank\">conditions d'utilisation</a></span></label>"), "\n        <button class=\"btn\">").concat(editing ? 'Enregistrer' : 'C\'est parti !', "</button>\n        ").concat(editing ? '<button type="button" class="btn ghost" id="cancel">Annuler</button>' : '', "\n      </form>\n    </div></div>");
     var prev = function () { $("#prev").innerHTML = "".concat(avHTML({ av: P.av, col: P.col }, "big"), "<span>").concat(esc($("#nm").value.trim() || "Ton nom"), "</span>"); };
     prev();
     $("#nm").oninput = prev;
@@ -6850,7 +7062,7 @@ function renderPlayer() {
             app.innerHTML = "<div class=\"ph\">".concat(topBar("<span class=\"ptime\" id=\"pt\"></span>"), "<div class=\"ph-center\"><div class=\"pch c").concat(s.answered, "\" style=\"width:100%;justify-content:center\"><span class=\"shape\">").concat(SHAPES[s.answered], "</span>").concat(esc(s.choices[s.answered]), "</div><h2>R\u00E9ponse envoy\u00E9e</h2><p>Suspense\u2026 on attend les autres.</p></div></div>");
         }
         else {
-            app.innerHTML = "<div class=\"ph\">".concat(topBar("<span class=\"ptime\" id=\"pt\"></span>"), "\n        <div class=\"pq\"><span class=\"kicker\">").concat(esc(s.cat), " \u00B7 ").concat(s.qi + 1, "/").concat(s.total, "</span><br>").concat(s.wait ? '<span class="lookq waitmsg">🎵 L\'extrait arrive… prépare-toi !</span>' : s.text ? esc(s.text) : s.blind ? '<span class="lookq">🎵 Écoute l\'extrait…</span><span class="eq" aria-hidden="true">' + EQ_BARS + '</span>' : s.pic ? '<span class="lookq">🖼️ Regarde l\'image sur l\'écran</span>' : '<span class="lookq">👀 Lis la question sur l\'écran</span>').concat(s.alc ? "<small class=\"evin\">".concat(EVIN, "</small>") : '', "</div>\n        <div class=\"pchoices\" style=\"grid-template-rows:repeat(").concat(s.choices.length, ",1fr)\">").concat(s.choices.map(function (c, i) { return "<button class=\"pch c".concat(i).concat(s.wait ? ' wait' : '', "\" data-i=\"").concat(i, "\" ").concat(s.wait ? 'disabled' : '', "><span class=\"shape\">").concat(SHAPES[i], "</span>").concat(esc(c), "</button>"); }).join(""), "</div></div>");
+            app.innerHTML = "<div class=\"ph\">".concat(topBar("<span class=\"ptime\" id=\"pt\"></span>"), "\n        <div class=\"pq\" data-len=\"").concat(qLen(s.text), "\"><span class=\"kicker\">").concat(esc(s.cat), " \u00B7 ").concat(s.qi + 1, "/").concat(s.total, "</span><br>").concat(s.wait ? '<span class="lookq waitmsg">🎵 L\'extrait arrive… prépare-toi !</span>' : s.text ? esc(s.text) : s.blind ? '<span class="lookq">🎵 Écoute l\'extrait…</span><span class="eq" aria-hidden="true">' + EQ_BARS + '</span>' : s.pic ? '<span class="lookq">🖼️ Regarde l\'image sur l\'écran</span>' : '<span class="lookq">👀 Lis la question sur l\'écran</span>', "</div>\n        <div class=\"pchoices\" style=\"grid-template-rows:repeat(").concat(s.choices.length, ",1fr)\">").concat(s.choices.map(function (c, i) { return "<button class=\"pch c".concat(i).concat(s.wait ? ' wait' : '', "\" data-i=\"").concat(i, "\" ").concat(s.wait ? 'disabled' : '', "><span class=\"shape\">").concat(SHAPES[i], "</span>").concat(esc(c), "</button>"); }).join(""), "</div></div>");
             app.querySelectorAll(".pch").forEach(function (b) { return b.onclick = function () {
                 var i = +b.dataset.i;
                 app.querySelectorAll(".pch").forEach(function (x) { return x.disabled = true; });
@@ -6905,16 +7117,16 @@ if (ADMIN_SIDE) {
         var live = typeof H !== "undefined" && H.code;
         if (live && !confirm(H.phase === "lobby" ? "Revenir à l'accueil ? Les joueurs connectés devront rescanner le QR code." : "Revenir à l'accueil ? La partie est sauvegardée : vous pourrez la reprendre depuis l'accueil (♻️ Reprendre la partie)."))
             return;
+        window.__leaving = true;
         if (live && H.phase !== "lobby")
             saveGame();
-        window.__leaving = true;
         location.href = QS.has("projo") ? projoUrl("") : location.pathname + (QS.get("dev") ? "?dev=" + encodeURIComponent(QS.get("dev")) : "");
     });
 }
 /* ===================== VIDÉOPROJECTEUR (appli Android ou …/?projo) =====================
    1re page : choix Quiz / Blind test → salle d'attente en libre-service avec le QR code. */
 function projoUrl(m, go) { return location.pathname + "?projo" + (m ? "=" + m : "") + (go ? "&go=" + go : "") + (QS.get("dev") ? "&dev=" + encodeURIComponent(QS.get("dev")) : ""); }
-function projoGo(m, go) { window.__leaving = true; location.href = projoUrl(m, go); }
+function projoGo(m, go) { window.__leaving = true; liveMark(false); location.href = projoUrl(m, go); }
 var PJ_KINDS = { quiz: { ic: "🧠", t: "Quiz", d: "Culture générale" }, bt: { ic: "🎵", t: "Blind test", d: "Extraits musicaux" }, mix: { ic: "🔀", t: "Les deux", d: "Questions et musiques mélangées" } };
 var PJ_N = [5, 10, 15, 20, 25, 30], PJ_T = [10, 15, 20, 30, 45, 60];
 /* catégories proposées selon le type de jeu (sans les thèmes alcool, loi Évin) */
@@ -6933,6 +7145,11 @@ function projoStart(mode) {
     var sv = store.get(SAVE_KEY, null), canResume = !!(sv && sv.libre && sv.phase && sv.phase !== "lobby" && Date.now() - sv.at < 6 * 3600e3);
     if (mode === "reprise" && canResume) {
         startHost(sv);
+        return;
+    }
+    if (!mode && sv && sv.libre && resumable(sv) && !window.__noAuto) {
+        startHost(sv);
+        setTimeout(function () { return toast("♻️ Partie reprise automatiquement là où elle s'était arrêtée"); }, 400);
         return;
     }
     if (PJ_KINDS[mode] && go) {
@@ -6971,7 +7188,7 @@ function projoStart(mode) {
         app.innerHTML = "<div class=\"pj\"><img class=\"logo pj-logo\" src=\"logo.png\" alt=\"TuL\u2019asOuPas ?\">\n      <h1 class=\"pj-h\">\u00C0 quoi on joue ?</h1>\n      <div class=\"pj-choices n3\">".concat(Object.entries(PJ_KINDS).map(function (_a) {
             var _b = __read(_a, 2), k = _b[0], v = _b[1];
             return "<button class=\"pj-btn pj-".concat(k, "\" id=\"pj-").concat(k, "\" type=\"button\"><span class=\"pj-ic\">").concat(v.ic, "</span><b>").concat(v.t, "</b><small>").concat(v.d, "</small></button>");
-        }).join(""), "</div>\n      ").concat(canResume ? '<button class="btn ghost pj-res" id="pjr" type="button">♻️ Reprendre la partie en cours</button>' : '', "\n      ").concat(foot, "<p class=\"evin pj-evin\">").concat(EVIN, "</p></div>");
+        }).join(""), "</div>\n      ").concat(canResume ? '<button class="btn ghost pj-res" id="pjr" type="button">♻️ Reprendre la partie en cours</button>' : '', "\n      ").concat(foot, "</div>");
         Object.keys(PJ_KINDS).forEach(function (k) { $("#pj-" + k).onclick = function () { return projoGo(k); }; });
         if ($("#pjr"))
             $("#pjr").onclick = function () { return projoGo("reprise"); };

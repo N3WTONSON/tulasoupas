@@ -52,8 +52,7 @@ Chaque joueur a un **code joueur** (page « Classement de la saison ») pour ret
 - Thème néon / arcade TuL’asOuPas ? (fond #0d0f17, violet #8b5cf6, cyan #06b6d4, rose #ec4899), polices Outfit, Orbitron et Bungee.
 - 25 avatars illustrés originaux au choix des joueurs (aucun ne représente de l'alcool) + 10 couleurs.
 - Thèmes Vins / Bières & spiritueux / Cocktails décochés par défaut : à cocher volontairement.
-- Message « L'abus d'alcool est dangereux pour la santé, à consommer avec modération. » sur l'accueil, la salle d'attente,
-  et sous chaque question qui parle d'alcool (écran TV et téléphones). Aucun lot alcoolisé (conditions v3).
+- Aucun lot alcoolisé (conditions v3).
 
 ## iPhone, jeton GitHub, classement
 - **Plein écran iPhone / iPad** : Safari → Partager → « Sur l'écran d'accueil ». L'icône TuL’asOuPas s'ouvre sans barres (fichiers `manifest.webmanifest` + icônes).
