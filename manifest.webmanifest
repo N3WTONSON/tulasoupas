@@ -1,7 +1,7 @@
 {
   "name": "TuL’asOuPas ?",
   "short_name": "TuL’asOuPas",
-  "description": "Quiz et blind test au bar : l'écran affiche les questions, chacun répond sur son téléphone.",
+  "description": "Quiz, blind test et bingo musical entre amis : l'écran affiche les questions, chacun répond sur son téléphone.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

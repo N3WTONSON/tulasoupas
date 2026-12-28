@@ -8,8 +8,9 @@
 <title>Test de connexion · TuL’asOuPas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@600;800;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="config.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="peerjs.min.js"></script>
 <script>if(!window.Peer)document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
+<script src="reseau.js"></script>
 <style>
 :root{--bg:#1d1714;--card:rgba(251,234,211,.07);--line:rgba(251,234,211,.16);--text:#fbf1e4;--muted:#cbb6a2;--gold:#f6c21c;--ok:#2f8a85;--ko:#c4452f;--warn:#e8602c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -58,8 +59,7 @@ a{color:#22d3ee}
   <div class="btns"><button class="btn" id="again">Relancer le test</button><a class="btn ghost" href="simulateur.html">📱 Simulateur de joueurs</a><a class="btn ghost" href="./">← Retour au jeu</a></div>
 </main>
 <script>
-const CFG = Object.assign({TURN_API_URL:"", PEER_SERVER:null, RELAIS_PUBLIC:true, ORGANISATEUR:{}}, window.QB_CONFIG||{});
-const PUBLIC_TURN = {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp","turns:openrelay.metered.ca:443"], username:"openrelayproject", credential:"openrelayproject"};
+const CFG = Object.assign({TURN_API_URL:"", PEER_SERVER:null, RELAIS_PUBLIC:true}, window.QB_CONFIG||{});
 const list = document.getElementById("list"), sum = document.getElementById("sum");
 const ICON = {ok:"✅", warn:"⚠️", ko:"❌", run:"⏳"};
 const results = [];
@@ -87,39 +87,33 @@ async function run(){
 
   // 2. Fichiers du site
   r=row("Fichiers du site");
-  const files=["index.html","logo.png","qrcode.min.js","config.js","conditions.html"]; const missing=[];
+  const files=["index.html","logo.png","qrcode.min.js","config.js","reseau.js","peerjs.min.js","banque.js","sw.js","conditions.html"]; const missing=[];
   for(const f of files) if(!(await fileOk(f))) missing.push(f);
   missing.length ? r("ko", "Manquant(s) sur GitHub : "+missing.join(", ")) : r("ok", "Tous les fichiers sont en ligne.");
 
-  // 3. Organisateur
-  r=row("Conditions d'utilisation");
-  const o=CFG.ORGANISATEUR||{}; (o.nom&&o.contact) ? r("ok", `Organisateur : ${o.nom}`) : r("warn", "Nom et contact de l'organisateur à compléter dans config.js.");
-
   // 4. Bibliothèque réseau
   r=row("Bibliothèque réseau (PeerJS)");
-  if(!window.Peer){ r("ko","Impossible de la charger : connexion internet bloquée ou filtrée."); return finish(); }
-  r("ok","Chargée.");
+  window.Peer ? r("ok","Chargée.") : r("warn","Non chargée : seul le relais sera utilisé.");
 
-  // 5. Relais TURN
-  r=row("Relais pour la 4G et les Wi-Fi isolés");
-  let ice = STUN.slice(), turn=false; const relays=[];
-  if(CFG.RELAIS_PUBLIC!==false){ ice.push(PUBLIC_TURN); relays.push(["public", [PUBLIC_TURN]]); }
-  if(CFG.TURN_API_URL){
-    try{ const res = await timeout(fetch(CFG.TURN_API_URL), 8000); const j = await res.json(); if(Array.isArray(j)&&j.length){ ice = ice.concat(j); relays.push(["privé", j]); } }catch(e){}
-  }
-  if(!relays.length) r("warn","Aucun relais activé (RELAIS_PUBLIC est à false dans config.js).");
-  else{
-    const okNames=[];
-    for(const [name, servers] of relays){ try{ await timeout(relayLoop(servers), 12000); okNames.push(name); }catch(e){} }
-    if(okNames.length){ turn=true; r("ok", `Relais ${okNames.join(" et ")} fonctionnel, aucun compte nécessaire.`); }
-    else r("warn","Relais injoignable depuis ce réseau en ce moment. La plupart des téléphones se connecteront quand même ; ceux en 4G peuvent échouer.");
-  }
+  // 5. Relais WebSocket : chaque serveur, puis un vrai échange chiffré
+  let ice = STUN.slice(), turn=false;
+  const names = l => l.k==="supa" ? "Supabase (port 443)" : l.url.replace(/^wss:\/\/|\/.*$/g,"");
+  const L = window.TlopNet ? TlopNet.relays() : [];
+  r=row("Serveurs de relais (4G, Wi-Fi isolés)");
+  const up = await Promise.all(L.map(o => new Promise(res => { let l; const t=setTimeout(()=>{ l.close(); res(null); }, 9000); l = new TlopNet.Link(o, ["tlop2/test-"+Math.random().toString(36).slice(2)], ()=>{}, x => { if(x.up){ clearTimeout(t); setTimeout(()=>x.close(),50); res(names(o)); } }); })));
+  const good = up.filter(Boolean), dead = L.filter((o,i)=>!up[i]).map(names);
+  !L.length ? r("warn","Aucun relais disponible (désactivé, ou navigateur trop ancien).") : !good.length ? r("ko","Aucun ne répond depuis ce réseau : "+dead.join(", ")) : r(dead.length?"warn":"ok", "Répond : "+good.join(", ")+(dead.length?". Ne répond pas : "+dead.join(", "):"")+".");
+  r=row("Échange par le relais");
+  if(good.length){ try{ const ms = await timeout(relayLoop(), 20000); turn=true; r("ok", `Échange chiffré réussi (connexion en ${ms[0]} ms, aller-retour ${ms[1]} ms).`); }catch(e){ r("ko","Échec : "+e.message); } } else r("ko","Non testé.");
+  if(CFG.TURN_API_URL){ try{ const j = await (await timeout(fetch(CFG.TURN_API_URL), 8000)).json(); if(Array.isArray(j)) ice = ice.concat(j); }catch(e){} }
 
   // 6. Serveur de mise en relation + connexion directe
   r=row("Serveur de mise en relation");
   const r2=row("Connexion entre deux appareils");
   const opts = Object.assign({debug:0, config:{iceServers:ice}}, CFG.PEER_SERVER||{});
   let a,b;
+  if(!window.Peer){ r("warn","Non testé."); r2("warn","Non testé."); }
+  else
   try{
     const t0=performance.now();
     a = new Peer(opts); await timeout(new Promise((res,rej)=>{ a.on("open",res); a.on("error",rej); }), 10000, "pas de réponse");
@@ -133,8 +127,8 @@ async function run(){
         c.on("open", () => c.send("ping")); c.on("data", d => d==="pong:ping" ? res() : null); c.on("error", rej);
       }), 15000, "la connexion ne s'ouvre pas");
       r2("ok", `Échange réussi (${Math.round(performance.now()-t1)} ms).${turn?"":" Test fait sur ce seul appareil : testez aussi depuis un téléphone."}`);
-    }catch(e){ r2("ko", "Échec : "+e.message+". Le réseau bloque les connexions directes : configurez le relais TURN."); }
-  }catch(e){ r("ko", "Injoignable : "+(e.type||e.message)+". Réessayez dans quelques minutes ou changez de réseau."); r2("ko","Non testé."); }
+    }catch(e){ r2(turn?"warn":"ko", turn ? "Impossible ici : ce réseau bloque la connexion directe. Le relais prend la suite, le jeu fonctionne." : "Échec : "+e.message+", et aucun relais ne répond."); }
+  }catch(e){ r(turn?"warn":"ko", "Injoignable : "+(e.type||e.message)+(turn?". Le relais prend la suite, le jeu fonctionne.":". Changez de réseau.")); r2(turn?"warn":"ko","Non testé."); }
   try{ a&&a.destroy(); b&&b.destroy(); }catch(e){}
 
   // 7. Écran TV
@@ -143,16 +137,17 @@ async function run(){
   (fs&&wl) ? r("ok","Plein écran automatique et anti-veille disponibles.") : r("warn", `${fs?"":"Plein écran indisponible (normal sur iPhone). "}${wl?"":"Anti-veille indisponible : désactivez la mise en veille dans les réglages de l'appareil."}`);
   finish();
 }
-async function relayLoop(servers){
-  const cfg={iceServers:servers, iceTransportPolicy:"relay"};
-  const p1=new RTCPeerConnection(cfg), p2=new RTCPeerConnection(cfg);
-  p1.onicecandidate=e=>e.candidate&&p2.addIceCandidate(e.candidate).catch(()=>{});
-  p2.onicecandidate=e=>e.candidate&&p1.addIceCandidate(e.candidate).catch(()=>{});
-  const ch=p1.createDataChannel("t");
-  const done=new Promise((res)=>{ p2.ondatachannel=e=>{ e.channel.onmessage=m=>{ if(m.data==="relay") res(); }; }; ch.onopen=()=>ch.send("relay"); });
-  await p1.setLocalDescription(await p1.createOffer()); await p2.setRemoteDescription(p1.localDescription);
-  await p2.setLocalDescription(await p2.createAnswer()); await p1.setRemoteDescription(p2.localDescription);
-  try{ await done; } finally { p1.close(); p2.close(); }
+async function relayLoop(){
+  const P = window.Peer; window.Peer = undefined; // relais seul
+  const id = "tlop-test-"+Math.random().toString(36).slice(2); let h, c;
+  try{
+    h = new TlopNet.Peer(id); await new Promise(res => h.on("open", res));
+    h.on("connection", k => k.on("data", d => k.send({t:"pong", x:d.x})));
+    const t0 = performance.now(); c = new TlopNet.Peer(); await new Promise(res => c.on("open", res));
+    const k = c.connect(id); await new Promise(res => k.on("open", res)); const t1 = performance.now();
+    await new Promise(res => { k.on("data", d => d.x===7 && res()); k.send({t:"ping", x:7}); });
+    return [Math.round(t1-t0), Math.round(performance.now()-t1)];
+  } finally { window.Peer = P; setTimeout(()=>{ try{ c&&c.destroy(); h&&h.destroy(); }catch(e){} }, 500); }
 }
 function finish(){
   const ko=results.includes("ko"), warn=results.includes("warn");
