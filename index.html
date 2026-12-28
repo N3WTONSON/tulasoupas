@@ -1425,7 +1425,7 @@ var __values = (this && this.__values) || function(o) {
    ===================================================================== */
 var CONFIG = Object.assign({ TURN_API_URL: "", PEER_SERVER: null, RELAIS_PUBLIC: true }, window.QB_CONFIG || {});
 /* ===================== BANQUE DE QUESTIONS (encodée) ===================== */
-var CATS = { hist: "Histoire", geo: "Géographie", sci: "Sciences", arts: "Arts & Lettres", tab: "Tableaux célèbres", cine: "Cinéma & TV", musique: "Musique", sport: "Sport", vin: "Vins & Gastronomie", nat: "Nature & Animaux", lang: "Langue française", jv: "Jeux vidéo", cg: "Culture générale", chif: "Défi chiffré", archeo: "Archéologie", celeb: "Célébrités", tv: "Télévision", pays: "Pays du monde", bd: "BD & mangas",
+var CATS = { hist: "Histoire", geo: "Géographie", sci: "Sciences", arts: "Arts & Lettres", tab: "Tableaux célèbres", img: "Quiz images", cine: "Cinéma & TV", musique: "Musique", sport: "Sport", vin: "Vins & Gastronomie", nat: "Nature & Animaux", lang: "Langue française", jv: "Jeux vidéo", cg: "Culture générale", chif: "Défi chiffré", archeo: "Archéologie", celeb: "Célébrités", tv: "Télévision", pays: "Pays du monde", bd: "BD & mangas",
     d70: "Années 70", d80: "Années 80", d90: "Années 90", d00: "Années 2000", d10: "Années 2010", d20: "Années 2020",
     bt60: "Blind test 60", bt70: "Blind test 70", bt80: "Blind test 80", bt90: "Blind test 90", bt00: "Blind test 2000", bt10: "Blind test 2010", bt20: "Blind test 2020",
     btfr: "Blind test chanson française", btint: "Blind test pop & rock", btcine: "Blind test cinéma & séries", btjv: "Blind test jeux vidéo",
@@ -1788,7 +1788,7 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var OLDP = atob("dmFuZGI6"); // préfixe d'origine des codes joueurs : le changer ferait perdre les points de saison
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-var APP_V = "2.0.1";
+var APP_V = "2.1.0";
 var SAVE_KEY = "qb_game";
 /* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
 var LIVE_KEY = "qb_live";

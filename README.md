@@ -73,6 +73,7 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **2.1.0** (28/12/2026) : 1 100 questions de plus : images (drapeaux, monuments, animaux), blind tests étoffés, questions difficiles et actualité 2025-2026 ; réponses périmées corrigées.
 - **2.0.1** (28/12/2026) : bingo : 20 s pour le dernier morceau, titre donné si l'extrait est en panne, nouvel essai si le réseau manque ; le format du projecteur ne reste plus actif depuis l'accueil.
 - **2.0.0** (28/12/2026) : bingo musical ; textes recentrés sur le jeu entre amis.
 - **1.9.0** (28/12/2026) : équipes, buzzer, estimations, manche finale ; reprise sur la télécommande ; mode sans téléphones ; page joueur 6 fois plus légère et sans les réponses ; signalement des questions ; mode confort.
