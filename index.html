@@ -1788,7 +1788,7 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var OLDP = atob("dmFuZGI6"); // préfixe d'origine des codes joueurs : le changer ferait perdre les points de saison
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-var APP_V = "2.0.0";
+var APP_V = "2.0.1";
 var SAVE_KEY = "qb_game";
 /* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
 var LIVE_KEY = "qb_live";
@@ -1821,8 +1821,8 @@ function home() {
     var canResume = sv && sv.phase && Date.now() - sv.at < 6 * 3600e3 && sv.players && sv.players.length;
     app.innerHTML = "\n  <div class=\"home\"><div class=\"home-card\">\n    <img class=\"logo\" src=\"logo.png\" alt=\"TuL\u2019asOuPas ?\">\n    <p>L'\u00E9cran TV affiche les questions, chacun r\u00E9pond sur son t\u00E9l\u00E9phone.</p>\n    ".concat(GAMES.me() ? "<div class=\"adminid\">\uD83D\uDC64 Animateur : <b>".concat(esc(GAMES.me()), "</b> <button class=\"ios-tip\" id=\"aid\">changer</button></div>") : "<button class=\"adminid ask\" id=\"aid\">\uD83D\uDC64 Animateur ? <b>Identifiez-vous</b> pour retrouver vos parties sur tous vos appareils</button>", "\n    <div class=\"stack\">\n      ").concat(canResume ? "<button class=\"btn\" id=\"resume\">\u267B\uFE0F Reprendre la partie (code ".concat(esc(sv.code), ", ").concat(sv.players.length, " joueurs)</button>") : '', "\n      <button class=\"btn ").concat(canResume ? 'ghost' : '', "\" id=\"host\">\uD83D\uDCFA ").concat(canResume ? 'Nouvelle partie' : 'Lancer la partie (animateur)', "</button>\n      <button class=\"btn ghost\" id=\"libre\">\uD83E\uDD16 Libre-service (sans animateur)</button>\n      <button class=\"btn ghost\" id=\"edq\">\uD83D\uDEE0\uFE0F Cr\u00E9er / modifier mes quiz</button>\n      <button class=\"btn ghost\" id=\"ssn\">\uD83C\uDFC6 Classement de la saison</button>\n      <details class=\"more-menu\" id=\"mmenu\"><summary class=\"btn ghost\">\u2630 Plus d'options</summary>\n        <div class=\"mm-list\">\n          <button class=\"btn ghost\" id=\"solo\">\uD83D\uDCF1 Mode \u00E9cran unique (tablette)</button>\n          <button class=\"btn ghost\" id=\"bgh\">\uD83C\uDFAB Bingo musical</button>\n          <button class=\"btn ghost\" id=\"nophone\">\uD83D\uDCF4 Sans t\u00E9l\u00E9phones / sans internet</button>\n          <button class=\"btn ghost\" id=\"flagsb\">\uD83D\uDEA9 Questions signal\u00E9es</button>\n          <button class=\"btn ghost\" id=\"mgp\">\uD83D\uDCC2 Mes parties</button>\n          <button class=\"btn ghost\" id=\"rmt\">\uD83C\uDF9B\uFE0F T\u00E9l\u00E9commande animateur</button>\n        </div>\n      </details>\n      <a class=\"btn ghost \" href=\"guide.html\" target=\"_blank\" rel=\"noopener\" data-guide>\uD83D\uDCD6 Mode d'emploi</a>\n      <div class=\"sep\">\u2014 ou \u2014</div>\n      <div class=\"joinrow\"><input id=\"code\" maxlength=\"4\" placeholder=\"CODE\" autocomplete=\"off\"><button class=\"btn ghost\" id=\"join\">Rejoindre</button></div>\n      <button class=\"btn ghost\" id=\"astv\" type=\"button\">\uD83D\uDCFA Cet \u00E9cran est la TV</button>\n    </div>\n    <div id=\"groupesave\"></div>\n    ").concat(IS_IOS && !APP_MODE ? '<button class="ios-tip" id="iostip">📲 Installer l\'appli : plein écran sur iPhone et iPad</button>' : '', "\n    <p class=\"legal\"><a href=\"conditions.html\" target=\"_blank\">R\u00E8gles et vie priv\u00E9e</a> \u00B7 v" + APP_V + "</p>\n  </div></div>");
     $("#host").onclick = function () { return chooseScreen(function () { return store.del(SAVE_KEY); }); };
-    $("#solo").onclick = function () { goFS(); store.del(SAVE_KEY); startHost(null, "ecran"); };
-    $("#libre").onclick = function () { goFS(); store.del(SAVE_KEY); H.libre = true; startHost(null, "ecran"); };
+    $("#solo").onclick = function () { goFS(); fmtReset(); store.del(SAVE_KEY); startHost(null, "ecran"); };
+    $("#libre").onclick = function () { goFS(); fmtReset(); store.del(SAVE_KEY); H.libre = true; startHost(null, "ecran"); };
     $("#ssn").onclick = function () { return seasonPage(false); };
     $("#nophone").onclick = soloStart;
     $("#bgh").onclick = function () { goFS(); projoGo("bingo"); };
@@ -2464,6 +2464,16 @@ function libreTick(force) {
         sendAdmins();
     }
 }
+/* la partie n'a pas pu démarrer (réseau) : la salle reste ouverte et on réessaie dans 30 s */
+function libreRetry() {
+    if (!H.libre)
+        return;
+    H.lgo = false;
+    clearTimeout(H.lcdT);
+    H.lcdT = setTimeout(function () { return libreTick(true); }, 30000);
+    broadcast();
+    pushDisplay();
+}
 function libreGo(force) {
     clearTimeout(H.lcdT);
     H.lcd = 0;
@@ -2589,7 +2599,7 @@ function startGame() {
             return;
         if (!H.qs.length) {
             toast("Aucune question disponible : vérifiez la connexion internet");
-            return;
+            return libreRetry();
         }
         if (H.settings.sfx !== false && !H.sfxDone)
             sfxCheck().then(function (r) { if (r.bad.length || r.blocked)
@@ -2597,7 +2607,7 @@ function startGame() {
         H.sfxDone = false;
         if (bgOn()) {
             if (!bgSetup())
-                return;
+                return libreRetry();
         }
         else {
             H.bg = null;
@@ -2878,6 +2888,7 @@ function nextQuestion() {
     H.qStart = Date.now();
     H.ytN = 0;
     H.bz = H.qs[H.qi].kind === "buzz" ? { pid: "", out: {} } : null;
+    H.bgMute = false;
     H.ytWait = !!H.qs[H.qi].yt; // blind test : le chrono part quand l'extrait commence vraiment
     broadcast();
     renderHost();
@@ -2919,13 +2930,16 @@ function ytBegin() {
 function ytNoStart() { if (H.phase === "question" && H.ytWait) {
     if (swapLive())
         return;
-    toast("🎵 L'extrait ne démarre pas : le chrono est lancé quand même");
+    H.bgMute = true;
+    toast(bgCur() ? "🎵 L'extrait ne démarre pas : voici le titre" : "🎵 L'extrait ne démarre pas : le chrono est lancé quand même");
     ytBegin();
+    if (bgCur())
+        reveal();
 } }
 function reveal() {
     if (H.phase !== "question")
         return;
-    if (bgCur() && H.settings.bgt === false && !H.bg.now.length && H.qi < H.qs.length - 1)
+    if (bgCur() && H.settings.bgt === false && !H.bgMute && !H.bg.now.length && H.qi < H.qs.length - 1)
         return nextQuestion(); // à l'oreille : le titre n'est pas donné
     clearTimers();
     var q = H.qs[H.qi], limit = H.settings.time * 1000, es = q.kind === "est" ? estScore(q) : null, mul = q.x2 ? 2 : 1;
@@ -2969,7 +2983,7 @@ function reveal() {
 /* enchaînement automatique : 5 s entre deux questions, sauf si l'animateur a mis en pause */
 var AUTO_GAP = 5000;
 function autoNext() { clearTimeout(H.autoT); if (!H.solo && (H.settings.auto || H.libre) && !H.paused && (H.phase === "reveal" || H.phase === "leaderboard"))
-    H.autoT = setTimeout(advance, H.phase === "leaderboard" ? AUTO_GAP + 3000 + (H.zap ? ZAP_MS : 0) : AUTO_GAP); }
+    H.autoT = setTimeout(advance, H.phase === "leaderboard" ? AUTO_GAP + 3000 + (H.zap ? ZAP_MS : 0) : bgCur() && H.qi >= H.qs.length - 1 && !H.bg.now.length ? 20000 : AUTO_GAP); }
 function togglePause(on) {
     H.paused = on == null ? !H.paused : !!on;
     if (H.paused)
@@ -4863,7 +4877,7 @@ function displayState() {
         counts = [0, 0];
         H.answers.forEach(function (a, pid) { counts[(H.lastGain.get(pid) || 0) >= 500 * (q.x2 ? 2 : 1) ? 0 : 1]++; });
     }
-    return { t: "dstate", bg: bgCur() ? { n: H.bg.n, st: Math.min(H.bg.st, 2), w: bgNames(), ev: H.bg.ev } : null, solo: !!H.solo, calm: !!H.settings.calm, code: H.code, url: joinUrl(), phase: H.phase, view: H.view || "", online: H.online, turn: relayOk(), info: quizInfo(), src: H.src || "",
+    return { t: "dstate", bg: bgCur() ? { n: H.bg.n, st: Math.min(H.bg.st, 2), w: bgNames(), ev: H.bg.ev, pts: BG_PTS[Math.min(H.bg.st, 2)] * (H.settings.fin && H.bg.st === 2 ? 2 : 1) } : null, solo: !!H.solo, calm: !!H.settings.calm, code: H.code, url: joinUrl(), phase: H.phase, view: H.view || "", online: H.online, turn: relayOk(), info: quizInfo(), src: H.src || "",
         time: H.settings.time, ctl: H.mode === "ecran", auto: !H.solo && !!(H.settings.auto || H.libre),
         libre: H.libre ? Object.assign(libreInfo(), { end: H.phase === "end" && H.lendAt ? Math.max(0, H.lendAt - Date.now()) : null }) : null, paused: !!H.paused, gid: H.gid || "", sfx: H.settings.sfx !== false, mus: H.settings.mus !== false, mvol: H.settings.mvol == null ? 60 : H.settings.mvol, mute: !!H.settings.mute, noyt: !!H.settings.noyt, vol: H.settings.vol == null ? 100 : H.settings.vol, svol: H.settings.svol == null ? 80 : H.settings.svol, zap: H.phase === "leaderboard" ? H.zap || null : null, rsfx: H.phase === "reveal" && q ? q.sfx || "" : "",
         players: tm ? tm.map(function (t) { return ({ pid: t.pid, name: t.name, av: t.av, col: t.col, on: t.on, score: t.score, rank: t.rank, gain: t.gain, ans: t.ans }); }) : r.map(function (p) { return ({ pid: p.pid, name: p.name + (H.settings.teams && !H.solo && p.team ? " · " + p.team : ""), av: p.av, col: p.col, on: p.connected, score: p.score, rank: p.rank, gain: H.lastGain.get(p.pid) || 0, rd: !!p.ready, idle: idleLeft(p), ans: H.answers.has(p.pid) }); }),
@@ -6927,8 +6941,10 @@ function applySetting(k, v) {
     }
     else if (k === "diff")
         s.diff = difOk(v);
-    else if (k === "fmt")
+    else if (k === "fmt") {
         s.fmt = fmtOk(v);
+        s.pjf = 0;
+    }
     else if (k === "bgs")
         s.bgs = bgSize(v);
     else if (k === "bgt")
@@ -7983,6 +7999,7 @@ function projoStart(mode) {
                 s.themes = pjThemesOf(pjCats("bingo").map(function (c) { return c.k; }).filter(function (k) { return !/^bt(spe|class|cine|tv|jv|disney)$/.test(k); }));
             }
         }
+        s.pjf = 1;
         saveSettings();
         startHost(null, "ecran");
         return;
@@ -8627,6 +8644,12 @@ function soloOpen(resume) {
     banner(null);
     resume ? restore(resume) : renderHost();
 }
+function fmtReset() { var s = H.settings; if (s.pjf) {
+    s.pjf = 0;
+    s.fmt = "qcm";
+    s.teams = s.fin = false;
+    saveSettings();
+} }
 function soloStart() { store.del(SAVE_KEY); H.solo = true; H.libre = false; goFS(); startHost(null, "ecran"); }
 function soloAdd(n) {
     n = okTeam(n);
@@ -8834,7 +8857,7 @@ function bgUI(T) {
         var d = document.createElement("div");
         d.className = "bgwin";
         d.setAttribute("role", "status");
-        d.innerHTML = "<b>🎉 BINGO !</b><span>" + esc(T.bg.w.join(", ")) + "</span><small>" + esc(BG_ST[T.bg.st]) + " · +" + BG_PTS[T.bg.st] + " pts</small>";
+        d.innerHTML = "<b>🎉 BINGO !</b><span>" + esc(T.bg.w.join(", ")) + "</span><small>" + esc(BG_ST[T.bg.st]) + " · +" + (T.bg.pts || BG_PTS[T.bg.st]) + " pts</small>";
         if (DSP.bgEv === T.gid + T.bg.ev)
             d.style.animation = "none";
         DSP.bgEv = T.gid + T.bg.ev;
