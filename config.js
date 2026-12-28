@@ -11,7 +11,7 @@ window.QB_CONFIG = {
   // Conseillé pour les soirées : votre propre relais, gratuit, sur le port 443 (celui des sites web),
   // donc accepté aussi par les Wi-Fi très filtrés. Supabase → Project Settings → API :
   //   url = Project URL, key = clé « publishable » (ou « anon public »). JAMAIS la clé secrète / service_role.
-  RELAIS_SUPABASE: { url: "", key: "" },
+  RELAIS_SUPABASE: { url: "https://ifjiysdhxmidiswcsiuq.supabase.co", key: "sb_publishable_SIPHCGlAX9nt2SN1-Wkr4g_46K7mptJ" },
 
   // Optionnel : URL d'un relais TURN privé (ex. compte Metered).
   TURN_API_URL: "",
