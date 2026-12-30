@@ -1,6 +1,6 @@
 /* TuL'asOuPas — copie locale du site : l'écran peut redémarrer même si internet tombe.
    Réseau d'abord (toujours la dernière version), copie locale si le réseau ne répond pas en 4 s. */
-var C = "tlop-2.3.0", CORE = ["index.html", "banque.js", "reseau.js", "peerjs.min.js", "config.js", "qrcode.min.js", "logo.png", "manifest.webmanifest"];
+var C = "tlop-2.4.0", CORE = ["index.html", "banque.js", "reseau.js", "peerjs.min.js", "config.js", "qrcode.min.js", "logo.png", "manifest.webmanifest"];
 self.addEventListener("install", function (e) { self.skipWaiting(); e.waitUntil(caches.open(C).then(function (c) { return Promise.all(CORE.map(function (f) { return c.add(new Request(f, { cache: "reload" })).catch(function () { }); })); })); });
 self.addEventListener("activate", function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf("tlop-") === 0 && x !== C; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener("fetch", function (e) {

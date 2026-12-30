@@ -1372,6 +1372,10 @@ html.calm .rx1{animation:rxCalm 3s linear forwards;bottom:4vh}
 .prec{width:100%;text-align:left}.prec h3{margin:8px 0 4px;text-align:center}.prec>p{text-align:center;margin:0 0 8px}.prec .rc{padding:10px 12px;margin-top:8px;border-radius:14px;border-width:1px}.prec .rci{font-size:1.8rem}.prec .rcw b{font-size:1.1rem}.prec .rc small{font-size:.72rem}.prec .rcv{font-size:.85rem}
 html.calm .endrec .rc{animation:none;opacity:1}
 #sbc{display:block;width:100%;min-height:48px;padding:10px 14px;font-size:1.05rem;border-radius:12px}.sbq{margin:8px 0}.sbq summary{cursor:pointer;font-weight:700;min-height:32px}.sbq textarea{width:100%;margin-top:8px;font:12px/1.4 monospace}
+
+/* ===== v2.4.0 : trophées ===== */
+.endtro h2{font-size:2.1em}.endtro .rc{margin:.7vh .8vw;padding:1.3vh 1.4vw}.endtro .rci{font-size:2.5em}.endtro .rcw b{font-size:1.25em}.endtro .rcs.n7 .rc,.endtro .rcs.n8 .rc{padding:.9vh 1.2vw}
+.season-pg .prec h3{text-align:left}.arch p{margin:4px 0}.arch summary{padding:8px 0}
 </style>
 </head>
 <body>
@@ -1837,7 +1841,7 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var OLDP = atob("dmFuZGI6"); // préfixe d'origine des codes joueurs : le changer ferait perdre les points de saison
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-var APP_V = "2.3.0";
+var APP_V = "2.4.0";
 var SAVE_KEY = "qb_game";
 /* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
 var LIVE_KEY = "qb_live";
@@ -1873,6 +1877,7 @@ function home() {
     $("#solo").onclick = function () { goFS(); fmtReset(); store.del(SAVE_KEY); startHost(null, "ecran"); };
     $("#libre").onclick = function () { goFS(); fmtReset(); store.del(SAVE_KEY); H.libre = true; startHost(null, "ecran"); };
     $("#ssn").onclick = function () { return seasonPage(false); };
+    setTimeout(function () { SB.ping(); }, 3000);
     $("#nophone").onclick = soloStart;
     $("#bgh").onclick = function () { goFS(); projoGo("bingo"); };
     $("#flagsb").onclick = flagsModal;
@@ -2212,7 +2217,7 @@ function hostData(conn, d) {
             catch (e) { }
             return;
         }
-        var pid_1 = typeof d.pid === "string" && d.pid.length <= 20 ? d.pid : rid();
+        var pid_1 = typeof d.pid === "string" && d.pid.length <= 20 ? d.pid : conn.pid || rid();
         var name = String(d.name || "").replace(/\s+/g, " ").trim().slice(0, 16) || "Joueur";
         var av = okAv(d.av), col = okCol(d.col);
         var p_1 = H.players.get(pid_1);
@@ -2324,7 +2329,7 @@ function hostData(conn, d) {
     else if (d.t === "getseason") {
         try {
             var sd = SEASON.data(), hid_1 = typeof d.hid === "string" ? d.hid.slice(0, 16) : "";
-            conn.send({ t: "season", nom: sd.nom, at: Date.now(), table: seasonTable().slice(0, 100).map(function (x) { return ({ h: x.h, n: x.n, av: x.av, c: x.c, pts: x.pts, rank: x.rank, parties: x.parties }); }), hist: hid_1 ? sd.mv.filter(function (x) { return x.h === hid_1; }).slice(-40) : [] });
+            conn.send({ t: "season", tro: seasonTrophies(sd), arch: (sd.arch || []).slice(-5), nom: sd.nom, at: Date.now(), table: seasonTable().slice(0, 100).map(function (x) { return ({ h: x.h, n: x.n, av: x.av, c: x.c, pts: x.pts, rank: x.rank, parties: x.parties }); }), hist: hid_1 ? sd.mv.filter(function (x) { return x.h === hid_1; }).slice(-40) : [] });
         }
         catch (e) { }
     }
@@ -5101,7 +5106,7 @@ function openBulk(z) {
 /* ===================== ÉCRAN TV (affichage public, alimenté par la régie) ===================== */
 var TVCH = ("BroadcastChannel" in window) ? new BroadcastChannel("tlop-tv-" + NS) : null;
 var DSP = { T: null, raf: 0, qrUrl: "", qrNode: null, standalone: false, endKey: "", endT0: 0, endTm: 0 };
-var END_POD = 15000, END_REC = 14000, END_SSN = 15000; // fin de partie : podium 15 s, bilan 14 s, classement de la saison 15 s, en boucle
+var END_POD = 15000, END_REC = 14000, END_SSN = 15000, END_TRO = 14000; // fin de partie : podium 15 s, bilan 14 s, classement de la saison 15 s, trophées 14 s, en boucle
 function displayState() {
     var counts = [0, 0, 0, 0];
     H.answers.forEach(function (a) { if (a.choice >= 0)
@@ -5119,7 +5124,7 @@ function displayState() {
         qi: H.qi, total: H.qs.length, q: q ? { c: q.c, q: q.q, d: q.d || 0, kind: q.kind || "", x2: q.x2 || 0, info: q.info || "", alc: !!q.alc, yt: q.yt || "", yt2: q.yt2 || "", ys: q.ys || 0, yd: ytDur(), dz: q.dz || null, dzo: !!q.dzo, img: q.img || "", full: showCorrect ? (q.kind === "bingo" ? q.title : q.full || "") : "", choices: tc || q.choices, correct: showCorrect ? (q.kind === "est" || q.kind === "bingo" ? 0 : q.correct) : -1 } : null, ytn: H.ytN || 0, nx: nxYt(), nxImg: (H.qs[H.qi + 1] || {}).img || "", ytHere: H.mode === "regie" ? (sndTarget() === "ecran" && H.ytFb !== H.qi) : (sndTarget() === "host" || H.ytFb === H.qi), snd: sndTarget(), counts: counts, answered: H.answers.size, connected: connectedCount(),
         endsIn: H.phase === "question" ? leftMs() : 0, wait: H.phase === "question" && H.ytWait, board: boardDue(),
         roast: H.phase === "reveal" && q && q.roast ? q.roast : null, prizes: hasPrizes() ? prizesOf() : null,
-        season: H.view === "season" ? seasonTable().slice(0, 10) : null, seasonName: SEASON.data().nom,
+        season: H.view === "season" ? seasonTable().slice(0, 10) : null, tro: H.settings.season && (H.view === "season" || H.phase === "end") ? seasonTrophies() : null, seasonName: SEASON.data().nom,
         recap: H.phase === "end" ? endRecap() : null,
         eseason: H.phase === "end" && H.settings.season ? (function () { var here = new Set(__spreadArray([], __read(H.players.values()), false).map(function (p) { return p.hid; }).filter(Boolean)); return seasonTable().slice(0, 10).map(function (x) { return ({ rank: x.rank, n: x.n, av: x.av, c: x.c, pts: x.pts, parties: x.parties, here: here.has(x.h) }); }); })() : null,
         lseason: H.phase === "lobby" && H.settings.season ? (function () { var here = new Set(__spreadArray([], __read(H.players.values()), false).map(function (p) { return p.hid; }).filter(Boolean)); return seasonTable().slice(0, 8).map(function (x) { return ({ rank: x.rank, n: x.n, av: x.av, c: x.c, pts: x.pts, here: here.has(x.h) }); }); })() : null };
@@ -5968,6 +5973,18 @@ function renderDisplay(T) {
     cancelAnimationFrame(DSP.raf);
     var credit = "<span class=\"credit\">".concat(T.src ? 'Questions : ' + esc(T.src) : '', "</span>");
     if (T.view === "season" && T.season) {
+        // classement et trophées en alternance, 12 s chacun
+        clearTimeout(DSP.troTm);
+        if (!DSP.troT0 || Date.now() - (DSP.troAt || 0) > 13000)
+            DSP.troT0 = Date.now();
+        DSP.troAt = Date.now();
+        var tel = (Date.now() - DSP.troT0) % 24000;
+        if (T.tro)
+            DSP.troTm = setTimeout(function () { if (DSP.T === T)
+                renderDisplay(T); }, 12030 - tel % 12000);
+        if (T.tro && tel >= 12000)
+            app.innerHTML = "<div class=\"tv endrec endtro\">" + dHead(T) + troTV(T) + "</div>";
+        else
         app.innerHTML = "<div class=\"tv\">".concat(dHead(T), "<div class=\"lb\"><h2>\uD83C\uDFC6 ").concat(esc(T.seasonName || "Classement de la saison"), "</h2>\n      ").concat(T.season.map(function (p, i) { return "<div class=\"row\" style=\"animation-delay:".concat(i * 60, "ms;--pc:").concat(okCol(p.c), "\"><span class=\"rk\">").concat(p.rank, "</span>").concat(avHTML({ av: p.av, col: p.c }), "<span class=\"nm\">").concat(esc(p.n), "</span><span class=\"gain muted\">").concat(p.parties, " partie").concat(p.parties > 1 ? 's' : '', "</span><span class=\"sc\">").concat(p.pts, " pts</span></div>"); }).join("") || '<p class="empty">Pas encore de points cette saison.</p>', "\n      </div></div>");
     }
     else if (T.phase === "lobby") {
@@ -6032,12 +6049,13 @@ function renderDisplay(T) {
             DSP.endT0 = Date.now();
         }
         clearTimeout(DSP.endTm);
-        var t1 = END_POD + (T.recap ? END_REC : 0), cyc = t1 + (T.eseason && T.eseason.length ? END_SSN : 0), el = (Date.now() - DSP.endT0) % cyc, showR = !!T.recap && el >= END_POD && el < t1, showS = el >= t1;
+        var t1 = END_POD + (T.recap ? END_REC : 0), t2 = t1 + (T.eseason && T.eseason.length ? END_SSN : 0), cyc = t2 + (T.tro ? END_TRO : 0), el = (Date.now() - DSP.endT0) % cyc, showR = !!T.recap && el >= END_POD && el < t1, showS = el >= t1 && el < t2, showT = el >= t2;
         if (cyc > END_POD)
             DSP.endTm = setTimeout(function () { if (DSP.T === T)
-                renderDisplay(T); }, (showS ? cyc : showR ? t1 : END_POD) - el + 30);
+                renderDisplay(T); }, (showT ? cyc : showS ? t2 : showR ? t1 : END_POD) - el + 30);
         var again = "<div style=\"display:flex;justify-content:center;align-items:center;gap:1em\">".concat(T.libre && T.libre.end != null ? "<span class=\"lfree-end\">\uD83E\uDD16 Retour \u00E0 la salle d'attente dans <b data-cd=\"".concat(T.libre.end, "\">").concat(Math.ceil(T.libre.end / 1000), "</b> s</span>") : '').concat(T.ctl ? '<button class="ctl" id="again">Nouvelle partie</button>' : '', "</div>");
         app.innerHTML = showS ? "<div class=\"tv endseason\">".concat(dHead(T), "<div class=\"lb\"><h2>\uD83C\uDFC6 ").concat(esc(T.seasonName || "Classement de la saison"), "</h2>\n      ").concat(T.eseason.map(function (p, i) { return "<div class=\"row ".concat(p.here ? 'here' : '', "\" style=\"animation-delay:").concat(i * 90, "ms;--pc:").concat(okCol(p.c), "\"><span class=\"rk\">").concat(p.rank, "</span>").concat(avHTML({ av: p.av, col: p.c }), "<span class=\"nm\">").concat(esc(p.n), "</span>").concat(p.here ? '<span class="hb">ce soir</span>' : '', "<span class=\"gain muted\">").concat(p.parties, " partie").concat(p.parties > 1 ? 's' : '', "</span><span class=\"sc\">").concat(p.pts, " pts</span></div>"); }).join(""), "\n      </div>").concat(again, "</div>")
+            : showT ? "<div class=\"tv endrec endtro\">".concat(dHead(T), troTV(T, again), "</div>")
             : showR ? "<div class=\"tv endrec\">".concat(dHead(T), "<h2>\uD83D\uDCCB Le bilan de la partie</h2><div class=\"rcs n").concat(T.recap.length, "\">").concat(T.recap.map(recapCard).join(""), "</div>").concat(again, "</div>")
             : "<div class=\"tv endpod\">".concat(dHead(T), "\n      <h2 style=\"text-align:center;font-size:2.6em\">\uD83C\uDFC6 Podium</h2>\n      <div class=\"podium\">").concat(step(b, "p2", 2)).concat(step(a, "p1", 1)).concat(step(c, "p3", 3), "</div>\n      ").concat(again, "</div>");
     }
@@ -6682,6 +6700,13 @@ var SB = {
             throw new Error(me.msg);
         } return neuf; });
     },
+    /* une petite écriture par jour et par appareil qui ouvre l'accueil : la base gratuite s'endort après une semaine sans activité */
+    ping: function () {
+        var me = this, g = "0000000000000000000000000000000000000000000000000000000000000000";
+        if (!me.cfg() || MOCK || Date.now() - store.get("qb_ping", 0) < 20 * 3600e3)
+            return Promise.resolve(false);
+        return me.rpc("tlop_lire", { p_g: g }).then(function (r) { return me.rpc("tlop_ecrire", { p_g: g, p_d: "reveil " + new Date().toISOString().slice(0, 10), p_rev: r && r.rev || 0 }); }).then(function (n) { store.set("qb_ping", Date.now()); return n > 0; }).catch(function () { return false; });
+    },
     state: function () { return this.cfg() ? { on: this.ready(), st: this.status, msg: this.msg, at: this.at } : null; }
 };
 function sbText(c) {
@@ -7209,6 +7234,72 @@ function seasonTable(s) {
     } r.rank = rank; });
     return arr;
 }
+/* ===================== TROPHÉES DE SAISON =====================
+   Chaque partie à plusieurs garde, par joueur : [quiz bons, quiz répondus, temps quiz, blind test bons, répondus, temps, moqueries, meilleure série, réactions, victoire].
+   Les trophées sont recalculés à partir des parties : deux appareils s'additionnent sans rien compter deux fois. */
+function partyStats(r) {
+    if (H.solo || r.length < 2)
+        return null;
+    var by = {}, out = {}, any = false;
+    r.forEach(function (p) { if (p.hid && p.nAns) {
+        by[p.pid] = out[p.hid] = [0, 0, 0, 0, 0, 0, 0, p.maxStreak || 0, p.rxN || 0, p.rank === 1 && p.score > 0 ? 1 : 0];
+        any = true;
+    } });
+    H.qs.forEach(function (q) {
+        if (q.kind === "bingo")
+            return;
+        var o = q.yt ? 3 : 0;
+        Object.keys(q.res || {}).forEach(function (pid) { var a = by[pid], x = q.res[pid]; if (!a)
+            return; a[o + 1]++; if (x[1]) {
+            a[o]++;
+            a[o + 2] += x[0];
+        } });
+        if (q.roast && by[q.roast.pid])
+            by[q.roast.pid][6]++;
+    });
+    return any ? out : null;
+}
+var pl = function (n, a, b) { return n + " " + (n > 1 ? b : a); };
+var TROPHEES = [
+    { ic: "👑", t: "Collectionneur de victoires", min: 2, f: function (a) { return a[9]; }, v: function (n) { return pl(n, "victoire", "victoires"); } },
+    { ic: "🎵", t: "Roi du blind test", min: 5, f: function (a) { return a[3]; }, v: function (n) { return pl(n, "morceau trouvé", "morceaux trouvés"); } },
+    { ic: "🧠", t: "Cerveau du groupe", min: 10, f: function (a) { return a[0]; }, v: function (n) { return pl(n, "bonne réponse au quiz", "bonnes réponses au quiz"); } },
+    { ic: "🙈", t: "Plus moqué de l'année", min: 2, f: function (a) { return a[6]; }, v: function (n) { return "seul à se tromper " + n + " fois"; } },
+    { ic: "⚡", t: "Plus rapide", min: -300, f: function (a) { var ok = a[0] + a[3]; return ok >= 15 ? -Math.round((a[2] + a[5]) / ok) : -Infinity; }, v: function (n) { return fmtS(-n) + " en moyenne par bonne réponse"; } },
+    { ic: "🎯", t: "Plus précis", min: 1, f: function (a) { var n = a[1] + a[4]; return n >= 30 ? Math.round((a[0] + a[3]) * 100 / n) : 0; }, v: function (n) { return n + " % de bonnes réponses"; } },
+    { ic: "🔥", t: "Plus longue série", min: 5, f: function (a) { return a[7]; }, v: function (n) { return n + " bonnes réponses de suite"; } },
+    { ic: "🎉", t: "Ambianceur", min: 10, f: function (a) { return a[8]; }, v: function (n) { return n + " réactions envoyées"; } }
+];
+function seasonTrophies(s) {
+    s = s || SEASON.data();
+    var S = {}, J = s.joueurs || {};
+    (s.parties || []).forEach(function (x) { Object.keys(x.j || {}).forEach(function (h) {
+        var a = x.j[h];
+        if (!J[h] || !Array.isArray(a))
+            return;
+        var t = S[h] || (S[h] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        for (var i = 0; i < 10; i++)
+            t[i] = i === 7 ? Math.max(t[7], +a[7] || 0) : t[i] + (+a[i] || 0);
+    }); });
+    var hs = Object.keys(S), out = [];
+    TROPHEES.forEach(function (T) {
+        var best = -Infinity, who = [];
+        hs.forEach(function (h) { var v = T.f(S[h]); if (v > best) {
+            best = v;
+            who = [h];
+        }
+        else if (v === best)
+            who.push(h); });
+        if (best >= T.min && who.length && who.length <= 3)
+            out.push({ ic: T.ic, t: T.t, v: T.v(best), who: who.slice(0, 3).map(function (h) { return { name: J[h].n, av: J[h].av, col: J[h].c, h: h }; }) });
+    });
+    return out.length ? out : null;
+}
+var troTV = function (T, sub) { return "<h2>\uD83C\uDFC5 Trophées · " + esc(T.seasonName || "Saison") + "</h2><div class=\"rcs tro n" + T.tro.length + "\">" + T.tro.map(recapCard).join("") + "</div>" + (sub || ""); };
+function troPage(tro, arch) {
+    return "<h3>\uD83C\uDFC5 Trophées de la saison</h3><div class=\"prec\">" + (tro && tro.length ? tro.map(recapCard).join("") : "<p class=\"muted\">Pas encore de trophée : ils arrivent au fil des parties à plusieurs.</p>") + "</div>"
+        + (arch && arch.length ? "<h3>Saisons précédentes</h3>" + arch.slice().reverse().map(function (a) { return "<details class=\"sbq arch\"><summary>" + esc(a.nom) + (a.top && a.top[0] ? " · \uD83E\uDD47 " + esc(a.top[0].n) : "") + "</summary><p>" + (a.top || []).slice(0, 10).map(function (x) { return x.rank + ". " + esc(x.n) + " : " + x.pts + " pts"; }).join("<br>") + "</p>" + (a.tro || []).map(function (c) { return "<p>" + c.ic + " " + esc(c.t) + " : <b>" + c.who.map(function (w) { return esc(w.name); }).join(" et ") + "</b> (" + esc(c.v) + ")</p>"; }).join("") + "</details>"; }).join("") : "");
+}
 /* fin de partie : points de saison pour chaque joueur */
 function applySeason() {
     if (!H.settings.season || H.seasonDone === H.gid || !H.gid)
@@ -7233,7 +7324,9 @@ function applySeason() {
         if (!p.connected)
             add(b.abandon, "Malus abandon en cours de partie");
     });
-    s.parties.push({ id: H.gid, d: Date.now(), quiz: quiz, n: r.length, top: r.slice(0, 3).map(function (p) { return ({ n: p.name, s: p.score }); }) });
+    var pst = partyStats(r);
+    H.players.forEach(function (p) { p.rxN = 0; });
+    s.parties.push({ id: H.gid, d: Date.now(), quiz: quiz, n: r.length, j: pst || undefined, top: r.slice(0, 3).map(function (p) { return ({ n: p.name, s: p.score }); }) });
     SEASON.save(s);
     var after = Object.fromEntries(seasonTable(s).map(function (x) { return [x.h, x]; }));
     H.players.forEach(function (p) { if (p.hid && after[p.hid])
@@ -7272,7 +7365,7 @@ function seasonAdmin(d) {
         if (GH.ready())
             GH.writeJSON("data/archives/".concat(slug(old_1.nom), ".json"), function () { return old_1; }, "Archive " + old_1.nom).catch(function () { });
         ns.raz = ns.cree;
-        ns.arch = (old_1.arch || []).concat(seasonTable(old_1).length ? [{ nom: old_1.nom, fin: Date.now(), top: seasonTable(old_1).slice(0, 50).map(function (x) { return { n: x.n, pts: x.pts, rank: x.rank }; }) }] : []).slice(-10);
+        ns.arch = (old_1.arch || []).concat(seasonTable(old_1).length ? [{ nom: old_1.nom, fin: Date.now(), top: seasonTable(old_1).slice(0, 50).map(function (x) { return { n: x.n, pts: x.pts, rank: x.rank }; }), tro: seasonTrophies(old_1) || undefined }] : []).slice(-10);
         store.set("qb_season", ns);
         SEASON.dirty();
     }
@@ -7910,7 +8003,7 @@ function seasonPage(fromGame) {
             switch (_a.label) {
                 case 0:
                     app.innerHTML = "<div class=\"ph\"><div class=\"ph-center\"><div class=\"spin\"></div><p>Chargement du classement\u2026</p></div></div>";
-                    s = null, table = null, nom = "", hist = [], at = 0;
+                    s = null, table = null, nom = "", hist = [], at = 0, seasonPage.tro = null, seasonPage.arch = null;
                     return [4 /*yield*/, myHid()];
                 case 1:
                     hid = _a.sent();
@@ -7926,6 +8019,8 @@ function seasonPage(fromGame) {
                     if (d && d.table) {
                         table = d.table;
                         nom = d.nom;
+                        seasonPage.tro = d.tro;
+                        seasonPage.arch = d.arch;
                         hist = (d.hist || []).slice().reverse();
                         at = d.at || Date.now();
                     }
@@ -7938,9 +8033,11 @@ function seasonPage(fromGame) {
                                 seasonPage(fromGame);
                             } });
                         var ls = store.get("qb_season", null);
-                        if (ls && ls.mv && ls.mv.length) {
+                        if (ls && ls.mv && (ls.mv.length || (ls.arch || []).length)) {
                             table = seasonTable(ls);
                             nom = ls.nom;
+                            seasonPage.tro = seasonTrophies(ls);
+                            seasonPage.arch = ls.arch;
                             at = SB.at || ls.maj || Date.now();
                             hist = hid ? ls.mv.filter(function (x) { return x.h === hid; }).slice(-40).reverse() : [];
                         }
@@ -7966,7 +8063,7 @@ function seasonPage(fromGame) {
                 case 7:
                     me = table && table.find(function (x) { return x.h === hid; }), uid = myUid(false);
                     app.innerHTML = "<div class=\"ph\"><div class=\"ph-top\"><button class=\"btn ghost sm\" id=\"bk\">\u2190 Retour</button><span class=\"kicker\">Saison</span>".concat(fromGame ? '' : '<img class="logo mini" src="logo.png" alt="Accueil">', "</div>\n    <div class=\"season-pg\">\n      <h2>\uD83C\uDFC6 ").concat(esc(nom || "Classement de la saison"), "</h2>").concat(at ? "<p class=\"muted\">\u00C0 jour : ".concat(new Date(at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), " \u00B7 <button class=\"ios-tip\" id=\"rf\">Actualiser</button></p>") : '', "\n      ").concat(me ? "<div class=\"mycard\" style=\"--pc:".concat(okCol(me.c), "\">").concat(avHTML({ av: me.av, col: me.c }, "big"), "<div><b>").concat(esc(me.n), "</b><span>").concat(me.rank, "<sup>").concat(me.rank === 1 ? 'er' : 'e', "</sup> sur ").concat(table.length, " \u00B7 <b>").concat(me.pts, " pts</b> \u00B7 ").concat(me.parties, " partie").concat(me.parties > 1 ? 's' : '', "</span></div></div>")
-                        : "<p class=\"muted\">".concat(uid ? "Tu n'as pas encore de points cette saison : joue une partie pour entrer dans le classement !" : "Joue une partie pour entrer dans le classement.", "</p>"), "\n      ").concat(uid ? "<div class=\"uidcard\">\uD83D\uDD11 Ton code joueur : <b>".concat(fmtUid(uid), "</b><small>Note-le : sur un autre t\u00E9l\u00E9phone, saisis-le \u00E0 l'inscription (\u00AB J'ai d\u00E9j\u00E0 un code joueur \u00BB) pour retrouver tes points.</small></div>") : '', "\n      ").concat(hist.length ? "<h3>Mes points</h3><div class=\"hist\">".concat(hist.map(function (x) { return "<div><span>".concat(new Date(x.d).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }), "</span><span>").concat(esc(x.r), "</span><b class=\"").concat(x.p < 0 ? 'neg' : '', "\">").concat(fmtPts(x.p), "</b></div>"); }).join(""), "</div>") : '', "\n      <h3>Classement</h3>\n      <div class=\"rpl\">").concat(table && table.length ? table.slice(0, 100).map(function (x) { return "<div class=\"rp ".concat(x.h === hid ? 'me' : '', "\" style=\"--pc:").concat(okCol(x.c), "\"><b class=\"rk2\">").concat(x.rank, "</b>").concat(avHTML({ av: x.av, col: x.c }, "sm"), "<span class=\"nm\">").concat(esc(x.n), "</span><span class=\"sc\">").concat(x.pts, "</span></div>"); }).join("") : '<p class="muted">Le classement n\'est pas encore disponible.</p>', "</div>\n    </div></div>");
+                        : "<p class=\"muted\">".concat(uid ? "Tu n'as pas encore de points cette saison : joue une partie pour entrer dans le classement !" : "Joue une partie pour entrer dans le classement.", "</p>"), "\n      ").concat(uid ? "<div class=\"uidcard\">\uD83D\uDD11 Ton code joueur : <b>".concat(fmtUid(uid), "</b><small>Note-le : sur un autre t\u00E9l\u00E9phone, saisis-le \u00E0 l'inscription (\u00AB J'ai d\u00E9j\u00E0 un code joueur \u00BB) pour retrouver tes points.</small></div>") : '', "\n      ").concat(hist.length ? "<h3>Mes points</h3><div class=\"hist\">".concat(hist.map(function (x) { return "<div><span>".concat(new Date(x.d).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }), "</span><span>").concat(esc(x.r), "</span><b class=\"").concat(x.p < 0 ? 'neg' : '', "\">").concat(fmtPts(x.p), "</b></div>"); }).join(""), "</div>") : '', "\n      ").concat(table ? troPage(seasonPage.tro, seasonPage.arch) : "", "<h3>Classement</h3>\n      <div class=\"rpl\">").concat(table && table.length ? table.slice(0, 100).map(function (x) { return "<div class=\"rp ".concat(x.h === hid ? 'me' : '', "\" style=\"--pc:").concat(okCol(x.c), "\"><b class=\"rk2\">").concat(x.rank, "</b>").concat(avHTML({ av: x.av, col: x.c }, "sm"), "<span class=\"nm\">").concat(esc(x.n), "</span><span class=\"sc\">").concat(x.pts, "</span></div>"); }).join("") : '<p class="muted">Le classement n\'est pas encore disponible.</p>', "</div>\n    </div></div>");
                     $("#bk").onclick = function () { return fromGame && P.st ? renderPlayer() : home(); };
                     if ($("#rf"))
                         $("#rf").onclick = function () { return seasonPage(fromGame); };
@@ -8131,7 +8228,11 @@ function connect() {
                             P.busy = false;
                             netBlocked();
                         } }, 15000);
-                        conn.on("open", function () { clearTimeout(P.openT); P.busy = false; P.retry = 0; conn.send({ t: "join", pid: P.pid, name: P.name, av: P.av, col: P.col, cgu: store.get("qb_cgu", ""), uid: myUid(true), a11y: CALM }); });
+                        conn.on("open", function () { clearTimeout(P.openT); P.busy = false; P.retry = 0; var ask = function () { try {
+                            conn.send({ t: "join", pid: P.pid, name: P.name, av: P.av, col: P.col, cgu: store.get("qb_cgu", ""), uid: myUid(true), a11y: CALM });
+                        }
+                        catch (e) { } }, n = 0; ask(); clearInterval(P.jT); P.jT = setInterval(function () { if (P.conn !== conn || !conn.open || P.got === conn || !P.joined || P.kicked || ++n > 8)
+                            return clearInterval(P.jT); ask(); }, 2500); });
                         conn.on("data", onPData);
                         conn.on("close", function () { if (P.conn === conn)
                             lost(); });
@@ -8252,6 +8353,7 @@ function onPData(d) {
         store.set("qb_pid_" + ROOM, d.pid);
     }
     var prev = P.st;
+    P.got = P.conn;
     P.st = d;
     sayState(d);
     if (d.phase === "question")

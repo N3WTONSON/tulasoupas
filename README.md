@@ -11,6 +11,7 @@
 | --- | --- |
 | `index.html` | Le jeu (régie, écran TV, joueurs, télécommande, éditeur, saison) |
 | `config.js` | Réglages réseau, facultatifs |
+| `.github/workflows/reveil-supabase.yml` | Tâche GitHub quotidienne qui empêche la base Supabase de se mettre en pause |
 | `supabase-saison.sql` | À coller une seule fois dans Supabase (SQL Editor) pour le classement de saison en ligne |
 | `conditions.html` | Règles du jeu et vie privée |
 | `test.html` | Test de connexion de l'appareil |
@@ -74,6 +75,7 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **2.4.0** (30/12/2026) : trophées de saison, base Supabase gardée éveillée, 455 extraits de plus avec un secours Deezer fixe, 96 questions de plus en Nature, Défi chiffré et Télévision.
 - **2.3.0** (30/12/2026) : classement de saison sauvegardé en ligne (Supabase, chiffré), bilan de fin de partie, réactions emoji sur la TV, tirage plus équilibré, 362 questions et extraits de plus.
 - **2.2.0** (28/12/2026) : plus de 80 moqueries quand une seule personne se trompe, aussi sur les téléphones, désactivables.
 - **2.1.0** (28/12/2026) : 1 100 questions de plus : images (drapeaux, monuments, animaux), blind tests étoffés, questions difficiles et actualité 2025-2026 ; réponses périmées corrigées.
