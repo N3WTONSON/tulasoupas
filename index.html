@@ -138,7 +138,7 @@
 <script>if(!window.Peer)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"><\/script>')</script>
 <script src="config.js"></script>
 <script src="reseau.js"></script>
-<script>(function(){var q=location.search;if(/[?&](ecran|tv)(=|&|$)/.test(q)||(/[?&]room=/.test(q)&&!/[?&]admin(=|&|$)/.test(q)))return;document.write('<script src="banque.js"><\/script>')})()</script>
+<script>(function(){var q=location.search;if(/[?&](ecran|tv)(=|&|$)/.test(q)||(/[?&]room=/.test(q)&&!/[?&]admin(=|&|$)/.test(q)))return;if(!window.__bankNow&&(/^(\?(dev=[^&]*)?)?$/.test(q)||(/[?&]projo(=|&|$)/.test(q)&&!/[?&]go=/.test(q)))){window.__bankLater=1;return}document.write('<script src="banque.js"><\/script>')})()</script>
 <script>if(new URLSearchParams(location.search).has("mock"))document.write('<script src="mock-reseau.js"><\/script>')</script>
 <script src="qrcode.min.js"></script>
 <style>
@@ -1376,6 +1376,10 @@ html.calm .endrec .rc{animation:none;opacity:1}
 /* ===== v2.4.0 : trophées ===== */
 .endtro h2{font-size:2.1em}.endtro .rc{margin:.7vh .8vw;padding:1.3vh 1.4vw}.endtro .rci{font-size:2.5em}.endtro .rcw b{font-size:1.25em}.endtro .rcs.n7 .rc,.endtro .rcs.n8 .rc{padding:.9vh 1.2vw}
 .season-pg .prec h3{text-align:left}.arch p{margin:4px 0}.arch summary{padding:8px 0}
+
+/* ===== v2.5.0 : chargement des questions ===== */
+#bkw{position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(13,15,23,.88);color:#fff;font-weight:700;opacity:0;animation:bkIn .2s linear .25s forwards}
+@keyframes bkIn{to{opacity:1}}
 </style>
 </head>
 <body>
@@ -1475,11 +1479,62 @@ var _bank = null;
 var BANK_D = window.TLOP_BANK_D || "";
 var bank = function () { if (!_bank) {
     _bank = BANK ? decodeBank(BANK) : [];
+    if (_bank.length && BANK.length > 9) { // décodée : le texte d'origine (2,6 Mo) est rendu à la mémoire
+        BANK = "ok";
+        window.TLOP_BANK = "";
+    }
     if (_bank.length === BANK_D.length)
         _bank.forEach(function (x, i) { x.d = x.d0 = +BANK_D.charAt(i); });
     LV.dirty = true;
 } if (LV.dirty)
     LV.apply(); return _bank; };
+/* La banque (1,2 Mo) n'est plus chargée avec l'accueil : elle arrive juste après l'affichage, ou dès qu'on en a besoin. */
+var BK = { cb: [], on: false, bad: false };
+function loadBank() {
+    if (BANK || BK.on)
+        return;
+    BK.on = true;
+    var n = 0, go = function () {
+        var s = document.createElement("script"), end = function () {
+            BANK = window.TLOP_BANK || "";
+            BANK_D = window.TLOP_BANK_D || "";
+            if (!BANK && ++n < 3) { // coupure passagère : trois essais
+                s.remove();
+                return setTimeout(go, 1500);
+            }
+            BK.on = false;
+            BK.bad = !BANK;
+            _bank = null;
+            _subs = null;
+            var w = document.getElementById("bkw");
+            if (w)
+                w.parentNode.removeChild(w);
+            if (BK.bad)
+                banner("⚠️ Questions introuvables : vérifie internet, puis recharge la page");
+            var l = BK.cb;
+            BK.cb = [];
+            l.forEach(function (f) { f(); });
+        };
+        s.onload = s.onerror = end;
+        s.src = "banque.js";
+        document.head.appendChild(s);
+    };
+    go();
+}
+/* vrai si la banque manque encore : la suite est lancée à son arrivée */
+function needBank(next) {
+    if (BANK || BK.bad)
+        return false;
+    BK.cb.push(next);
+    if (!document.getElementById("bkw")) {
+        var w = document.createElement("div");
+        w.id = "bkw";
+        w.innerHTML = "<div class=\"spin\"></div><p>Chargement des questions…</p>";
+        document.body.appendChild(w);
+    }
+    loadBank();
+    return true;
+}
 /* niveaux recalés d'après les réponses des joueurs, sur cet appareil : { "question|réponse": [réponses, bonnes] } */
 var LV = {
     dirty: false, o: null, ext: null, moved: 0, last: 0,
@@ -1841,7 +1896,7 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var OLDP = atob("dmFuZGI6"); // préfixe d'origine des codes joueurs : le changer ferait perdre les points de saison
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-var APP_V = "2.4.0";
+var APP_V = "2.5.0";
 var SAVE_KEY = "qb_game";
 /* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
 var LIVE_KEY = "qb_live";
@@ -1961,6 +2016,8 @@ function saveGame() {
     catch (e) { }
 }
 function startHost(resume, mode) {
+    if (needBank(function () { startHost(resume, mode); }))
+        return Promise.resolve();
     return __awaiter(this, void 0, void 0, function () {
         var tries, want, tryOpen;
         var _this = this;
@@ -4842,6 +4899,8 @@ function useQuiz(id) {
 }
 /* ---------- accueil de l'éditeur ---------- */
 function editorHome() {
+    if (needBank(editorHome))
+        return;
     var _this = this;
     var l = QZ.all().slice().sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
     var cur = (store.get("qb_settings", {}) || {}).quiz;
@@ -6526,8 +6585,9 @@ function mergeQuizLists(a, b) {
         }).filter(function (d) { return Date.now() - d.at < 400 * 864e5; }) };
 }
 var syncT = 0;
-function scheduleSync() { clearTimeout(syncT); syncT = setTimeout(function () { return syncQuizzes(); }, 1500); }
-function syncQuizzes(force) {
+function scheduleSync() { store.set("qb_quiz_dirty", true); clearTimeout(syncT); syncT = setTimeout(function () { return syncQuizzes(); }, 1500); }
+function syncQuizzes(force) { return SB.syncQ().then(function () { return syncQuizzesGH(force); }); }
+function syncQuizzesGH(force) {
     return __awaiter(this, void 0, void 0, function () {
         var local, merged_1, data, e_19;
         return __generator(this, function (_a) {
@@ -6657,6 +6717,8 @@ var SB = {
             me._again = me._again || late;
             me.at = Date.now();
             me.set("ok");
+            if (store.get("qb_quiz_dirty", false))
+                setTimeout(function () { me.syncQ(); }, 300); // quiz restés en attente après une panne
             return true;
         }).catch(function (e) { me.set("err", e && e.message || "erreur inconnue"); return false; }).then(function (ok) {
             me._p = null;
@@ -6671,6 +6733,62 @@ var SB = {
             return ok;
         });
         return me._p;
+    },
+    /* ---- quiz personnels : même code de groupe, une autre ligne de la base ---- */
+    qset: function () { return { quizzes: QZ.all(), deleted: store.get("qb_quiz_deleted", []) }; },
+    qsig: function (o) { return JSON.stringify([(o.quizzes || []).map(function (z) { return z.id + ":" + (z.updated || 0); }).sort(), (o.deleted || []).map(function (d) { return d.id; }).sort()]); },
+    qround: function (k, g, left) {
+        var me = this;
+        return me.rpc("tlop_lire", { p_g: g }).then(function (row) {
+            return Promise.resolve(row && row.d ? me.dec(k, row.d) : null).then(function (remote) {
+                var m = mergeQuizLists(remote || {}, me.qset());
+                if (remote ? me.qsig(remote) === me.qsig(m) : !m.quizzes.length && !m.deleted.length)
+                    return m;
+                return me.enc(k, m).then(function (d) {
+                    if (d.length > 3900000)
+                        throw new Error("quiz trop volumineux pour la sauvegarde en ligne");
+                    return me.rpc("tlop_ecrire", { p_g: g, p_d: d, p_rev: row && row.rev || 0 });
+                }).then(function (rev) {
+                    if (rev > 0)
+                        return m;
+                    if (rev < 0 || left <= 0)
+                        throw new Error("sauvegarde refusée par la base");
+                    return new Promise(function (r) { setTimeout(r, 200 + Math.random() * 600); }).then(function () { return me.qround(k, g, left - 1); });
+                });
+            });
+        });
+    },
+    syncQ: function () {
+        var me = this;
+        if (!me.ready())
+            return Promise.resolve(false);
+        if (me._q) {
+            me._qAgain = true;
+            return me._q;
+        }
+        var k = store.get("qb_sb", null), before = me.qsig(me.qset());
+        me._q = sha(k.g + "|quiz").then(function (g) { return me.qround(k, g, 5); }).then(function (m) {
+            var now = me.qset(), f = mergeQuizLists(m, now); // quiz modifiés pendant l'envoi : gardés
+            if (me.qsig(f) !== me.qsig(now)) {
+                store.set("qb_quizzes", f.quizzes);
+                store.set("qb_quiz_deleted", f.deleted);
+            }
+            if (me.qsig(f) !== me.qsig(m))
+                me._qAgain = true;
+            else
+                store.set("qb_quiz_dirty", false);
+            me.at = Date.now();
+            me.set("ok");
+            if (me.qsig(f) !== before && typeof refreshAfterSync === "function")
+                refreshAfterSync();
+            return true;
+        }).catch(function (e) { me.set("err", e && e.message || "erreur inconnue"); return false; }).then(function (ok) {
+            me._q = null;
+            var again = me._qAgain && ok;
+            me._qAgain = false;
+            return again ? me.syncQ() : ok;
+        });
+        return me._q;
     },
     set: function (st, msg) {
         this.status = st;
@@ -6698,7 +6816,7 @@ var SB = {
         }).then(function (ok) { if (!ok) {
             store.del("qb_sb");
             throw new Error(me.msg);
-        } return neuf; });
+        } return me.syncQ().then(function () { return neuf; }); });
     },
     /* une petite écriture par jour et par appareil qui ouvre l'accueil : la base gratuite s'endort après une semaine sans activité */
     ping: function () {
@@ -6710,16 +6828,16 @@ var SB = {
     state: function () { return this.cfg() ? { on: this.ready(), st: this.status, msg: this.msg, at: this.at } : null; }
 };
 function sbText(c) {
-    return !c.on ? "<span class=\"warn-t\">\u2601\uFE0F Classement de saison gardé seulement sur l'appareil qui anime</span>"
-        : c.st === "err" ? "<span class=\"warn-t\">\u2601\uFE0F Classement pas envoyé : " + esc(c.msg) + ". Rien n'est perdu, nouvel essai automatique.</span>"
-            : c.st === "busy" ? "<span class=\"muted\">\u2601\uFE0F Envoi du classement…</span>"
-                : "<span class=\"ok-t\">\u2601\uFE0F Classement sauvegardé en ligne" + (c.at ? " · " + new Date(c.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") + "</span>";
+    return !c.on ? "<span class=\"warn-t\">\u2601\uFE0F Classement et quiz gardés seulement sur l'appareil qui anime</span>"
+        : c.st === "err" ? "<span class=\"warn-t\">\u2601\uFE0F Sauvegarde pas envoyée : " + esc(c.msg) + ". Rien n'est perdu, nouvel essai automatique.</span>"
+            : c.st === "busy" ? "<span class=\"muted\">\u2601\uFE0F Sauvegarde en cours…</span>"
+                : "<span class=\"ok-t\">\u2601\uFE0F Classement et quiz sauvegardés en ligne" + (c.at ? " · " + new Date(c.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") + "</span>";
 }
 /* rs : envoi vers l'appareil qui anime (télécommande) ; absent = cet appareil */
 function openSeasonCloud(rs) {
     var on = !rs && SB.ready();
-    var m = modal("<h3>\u2601\uFE0F Classement de saison en ligne</h3>" + (on ? "<p>Activé sur cet appareil. Sur un autre appareil qui anime, saisis le même code de groupe : tous les points se retrouvent.</p>"
-        : "<p>Choisis un <b>code de groupe</b> (8 caractères minimum) et note-le : c'est lui qui rouvre le classement sur un autre appareil. Le même code partout.</p><input id=\"sbc\" type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" maxlength=\"60\" placeholder=\"ex. soirees-chez-nous-2026\">")
+    var m = modal("<h3>\u2601\uFE0F Classement et quiz en ligne</h3>" + (on ? "<p>Activé sur cet appareil. Sur un autre appareil qui anime, saisis le même code de groupe : le classement et tes quiz s'y retrouvent.</p>"
+        : "<p>Choisis un <b>code de groupe</b> (8 caractères minimum) et note-le : c'est lui qui rouvre le classement et tes quiz sur un autre appareil. Le même code partout.</p><input id=\"sbc\" type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" maxlength=\"60\" placeholder=\"ex. soirees-chez-nous-2026\">")
         + "<p id=\"sbm\" class=\"muted\" aria-live=\"polite\"></p><details class=\"sbq\"><summary>Première fois : préparer Supabase</summary><p class=\"muted\">Une seule fois pour tout le groupe : copie ce code, puis Supabase → <b>SQL Editor</b> → <b>New query</b> → colle → <b>Run</b>.</p><button class=\"btn ghost sm\" id=\"sbs\">\uD83D\uDCCB Copier le code SQL</button><textarea id=\"sbt\" readonly rows=\"4\"></textarea></details>"
         + "<div class=\"modal-row\">" + (on ? "<button class=\"btn ghost sm\" id=\"sbf\">Oublier le code ici</button>" : "") + "<span style=\"flex:1\"></span><button class=\"btn ghost\" id=\"cl\">Fermer</button><button class=\"btn\" id=\"sbo\">" + (on ? "Synchroniser" : "Activer") + "</button></div>");
     var g = function (s) { return m.querySelector(s); }, msg = g("#sbm");
@@ -6754,10 +6872,10 @@ function openSeasonCloud(rs) {
         }
         b.disabled = true;
         msg.textContent = "Vérification…";
-        (on ? SB.sync().then(function (ok) { if (!ok)
+        (on ? SB.sync().then(function (ok) { return ok && SB.syncQ(); }).then(function (ok) { if (!ok)
             throw new Error(SB.msg); return false; }) : SB.join(g("#sbc").value)).then(function (neuf) {
             m.remove();
-            toast(neuf ? "\u2601\uFE0F Classement en ligne créé ✓" : "\u2601\uFE0F Classement à jour ✓");
+            toast(neuf ? "\u2601\uFE0F Sauvegarde en ligne créée ✓" : "\u2601\uFE0F Classement et quiz à jour ✓");
             if (typeof H !== "undefined" && H.code)
                 renderHost();
         }).catch(function (e) { b.disabled = false; msg.innerHTML = "<span class=\"warn-t\">Échec : " + esc(e.message) + "</span>"; });
@@ -8611,6 +8729,8 @@ function projoStart(mode) {
     };
     // 3) personnalisation : thèmes, nombre, temps
     var perso = function () {
+        if (needBank(perso))
+            return;
         var cats = pjCats(mode), prev = s.pj && s.pj.kind === mode ? s.pj : null;
         var st = { cats: new Set(prev && prev.cats ? prev.cats.filter(function (k) { return cats.some(function (c) { return c.k === k; }); }) : cats.filter(function (c) { return !c.off; }).map(function (c) { return c.k; })), n: prev ? prev.n : nQ, time: prev ? prev.time : 20, diff: difOk(prev && prev.diff), fmt: fmtOk(prev && prev.fmt), teams: !!(prev && prev.teams), fin: !!(prev && prev.fin) };
         window.__pjBack = step2;
@@ -9494,7 +9614,9 @@ else
 /* copie locale pour les appareils qui animent (pas les joueurs) */
 if (!ROOM && !MOCK && !QS.has("ecran") && "serviceWorker" in navigator && location.protocol === "https:")
     window.addEventListener("load", function () { setTimeout(function () { navigator.serviceWorker.register("sw.js").catch(function () { }); }, 3000); });
-if (!ROOM && !BANK && !QS.has("ecran") && !QS.has("tv"))
+if (window.__bankLater)
+    window.addEventListener("load", function () { setTimeout(loadBank, 1200); });
+else if (!ROOM && !BANK && !QS.has("ecran") && !QS.has("tv"))
     setTimeout(function () { banner("⚠️ Fichier banque.js introuvable sur le site : ajoutez-le sur GitHub, sinon aucune question n'est disponible"); }, 800);
 </script>
 </body>

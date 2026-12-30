@@ -75,6 +75,7 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **2.5.0** (30/12/2026) : quiz personnels sauvegardés en ligne avec le code de groupe, accueil allégé (questions chargées ensuite, musiques d'ambiance réduites), extraits en panne remplacés, 187 questions de plus pour les décennies 70 à 2010.
 - **2.4.0** (30/12/2026) : trophées de saison, base Supabase gardée éveillée, 455 extraits de plus avec un secours Deezer fixe, 96 questions de plus en Nature, Défi chiffré et Télévision.
 - **2.3.0** (30/12/2026) : classement de saison sauvegardé en ligne (Supabase, chiffré), bilan de fin de partie, réactions emoji sur la TV, tirage plus équilibré, 362 questions et extraits de plus.
 - **2.2.0** (28/12/2026) : plus de 80 moqueries quand une seule personne se trompe, aussi sur les téléphones, désactivables.
