@@ -1343,6 +1343,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .bgwin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;padding:3vh 5vw;border-radius:28px;text-align:center;background:#1b1036;border:4px solid #f472b6;box-shadow:0 0 90px rgba(236,72,153,.8);animation:bgpop .5s cubic-bezier(.2,1.6,.4,1)}
 .bgwin b{display:block;font-size:9vh;line-height:1;color:#fff}.bgwin span{display:block;font-size:5vh;font-weight:800;margin:1.4vh 0;color:#f9a8d4}.bgwin small{font-size:3vh;color:var(--muted)}
 @keyframes bgpop{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}
+
+/* ===== v2.2.0 : moqueries ===== */
+.proast{padding:10px 14px;border-radius:14px;background:rgba(236,72,153,.12);border:1px solid rgba(236,72,153,.4);font-weight:700;line-height:1.3;text-align:center}.proast.me{background:rgba(236,72,153,.24);border-width:2px}.proast small{display:block;color:var(--muted);font-weight:600;margin-bottom:3px}.proast em{font-style:normal;color:#f9a8d4}
+html.calm .roast{animation:none!important;opacity:1;transform:translate(-50%,-50%)}
+
+/* ===== v2.3.0 : réactions, bilan de fin, saison en ligne ===== */
+#rx{position:fixed;left:0;right:0;top:0;bottom:0;z-index:7;pointer-events:none;overflow:hidden}
+.rx1{position:absolute;bottom:-14vh;display:flex;flex-direction:column;align-items:center;will-change:transform,opacity;animation:rxUp 3s ease-out forwards}
+.rx1 i{font-style:normal;font-size:7.5vh;line-height:1.1}.rx1 b{font-size:2vh;font-weight:800;color:#fff;background:rgba(13,15,23,.82);border:2px solid var(--pc,var(--pink));border-radius:999px;padding:.1em .7em;white-space:nowrap}
+@keyframes rxUp{0%{transform:translateY(0) scale(.5);opacity:0}15%{transform:translateY(-22vh) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translateY(-68vh) scale(1);opacity:0}}
+html.calm .rx1{animation:rxCalm 3s linear forwards;bottom:4vh}
+@keyframes rxCalm{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+.rxb{display:flex;justify-content:space-between;gap:6px;padding:8px 0 6px;margin-top:auto;position:-webkit-sticky;position:sticky;bottom:0;z-index:3;background:linear-gradient(rgba(16,13,26,0),rgba(16,13,26,.98) 12%)}
+.rxb button{flex:1 1 0;min-width:0;min-height:48px;font-size:1.55rem;line-height:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 0;cursor:pointer;touch-action:manipulation}
+.rxb button.go{animation:rxTap .4s ease-out}
+@keyframes rxTap{40%{transform:translateY(-8px) scale(1.25);background:rgba(236,72,153,.35)}}
+.endrec h2{text-align:center;font-size:2.4em;margin:.1em 0}
+.rcs{flex:1 1 0;min-height:0;display:flex;flex-wrap:wrap;align-items:stretch;align-content:center;justify-content:center;margin:0 -1vw}
+.rc{display:flex;align-items:center;text-align:left;border-radius:22px;background:linear-gradient(135deg,#171b31,#10132a);border:2px solid rgba(139,92,246,.55);color:var(--text)}
+.endrec .rc{width:44%;margin:1vh 1vw;padding:2vh 1.8vw;opacity:0;animation:rcIn .5s ease-out forwards}
+.endrec .n1 .rc{width:70%}
+@keyframes rcIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.rci{font-size:3.2em;line-height:1;margin-right:.35em;flex:none}.rcb{min-width:0;flex:1}
+.rc small{display:block;font-size:.85em;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--cyan-l)}
+.rcw{display:flex;flex-wrap:wrap}.rcw span{display:inline-flex;align-items:center;margin:.15em .7em .15em 0;max-width:100%}.rcw b{font-size:1.45em;margin-left:.35em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rct{display:block;font-size:1.05em;line-height:1.25;margin:.2em 0}.rc em{display:block;font-style:normal;font-weight:800;color:#86efac}.rcv{display:block;color:var(--muted);font-weight:600}
+.prec{width:100%;text-align:left}.prec h3{margin:8px 0 4px;text-align:center}.prec>p{text-align:center;margin:0 0 8px}.prec .rc{padding:10px 12px;margin-top:8px;border-radius:14px;border-width:1px}.prec .rci{font-size:1.8rem}.prec .rcw b{font-size:1.1rem}.prec .rc small{font-size:.72rem}.prec .rcv{font-size:.85rem}
+html.calm .endrec .rc{animation:none;opacity:1}
+#sbc{display:block;width:100%;min-height:48px;padding:10px 14px;font-size:1.05rem;border-radius:12px}.sbq{margin:8px 0}.sbq summary{cursor:pointer;font-weight:700;min-height:32px}.sbq textarea{width:100%;margin-top:8px;font:12px/1.4 monospace}
 </style>
 </head>
 <body>
@@ -1532,7 +1561,7 @@ var LV = {
             store.set("qb_stats_new", true); me.last = 0; });
     }
 };
-var DIFS = [["mix", "Mélangé"], ["facile", "Facile"], ["moyen", "Moyen"], ["difficile", "Difficile"], ["prog", "Progressif"]];
+var DIFS = [["mix", "Équilibré"], ["facile", "Facile"], ["moyen", "Moyen"], ["difficile", "Difficile"], ["prog", "Progressif"]];
 var DIFN = ["", "Facile", "Moyen", "Difficile"], DIFL = { facile: 1, moyen: 2, difficile: 3 };
 var difOk = function (v) { return DIFS.some(function (d) { return d[0] === v; }) ? v : "mix"; };
 var difName = function (v) { return DIFS.filter(function (d) { return d[0] === difOk(v); })[0][1]; };
@@ -1552,11 +1581,31 @@ function difSpread(l) {
             out.push(g[k].shift()); });
     return out;
 }
+/* « Mélangé » : 35 % de faciles, 40 % de moyennes, 25 % de difficiles côté quiz (la banque compte plus de la moitié de faciles).
+   La part de blind test et l'ordre du tirage ne changent pas ; jamais une question déjà posée tant qu'il en reste une neuve. */
+var DIF_MIX = [0, .35, .4, .25];
+function difMix(pool, n) {
+    var base = pool.slice(0, n), m = base.filter(function (q) { return !q.yt; }).length;
+    if (m < 3)
+        return base;
+    var seen = SEEN.get(), Q = pool.filter(function (q) { return !q.yt; }), old = function (q) { return !!seen[qKey(q)]; }, want = [0, 0, 0, Math.round(m * DIF_MIX[3])], out = [];
+    want[1] = Math.round(m * DIF_MIX[1]);
+    want[2] = m - want[1] - want[3];
+    [3, 2, 1].forEach(function (d) { out = out.concat(Q.filter(function (q) { return (q.d || 2) === d && !old(q); }).slice(0, want[d])); });
+    if (out.length < m) { // niveau épuisé : complète avec le reste, les neuves d'abord
+        var left = Q.filter(function (q) { return out.indexOf(q) < 0; });
+        out = out.concat(left.filter(function (q) { return !old(q); }), left.filter(old)).slice(0, m);
+    }
+    out = shuffle(out);
+    return base.map(function (q) { return q.yt ? q : out.shift(); });
+}
 /* tire n questions au niveau voulu ; s'il en manque de jamais posées, complète avec le niveau le plus proche */
 function difPick(pool, n, v) {
     v = difOk(v);
-    if (v === "mix" || !pool.some(function (q) { return q.d; }))
+    if (!pool.some(function (q) { return q.d; }))
         return pool.slice(0, n);
+    if (v === "mix")
+        return difMix(pool, n);
     if (v === "prog") {
         var a = Math.ceil(n / 3), c = Math.floor(n / 3), r = [], left = pool;
         [[1, a], [3, c], [2, n - a - c]].forEach(function (x) { var t = difPick(left, x[1], ["", "facile", "moyen", "difficile"][x[0]]); r = r.concat(t); left = left.filter(function (q) { return t.indexOf(q) < 0; }); });
@@ -1788,7 +1837,7 @@ function keepAwake() {
 var params = new URLSearchParams(location.search);
 var OLDP = atob("dmFuZGI6"); // préfixe d'origine des codes joueurs : le changer ferait perdre les points de saison
 var ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-var APP_V = "2.1.0";
+var APP_V = "2.3.0";
 var SAVE_KEY = "qb_game";
 /* reprise automatique après un plantage / rechargement : partie en cours, sauvegarde de moins de 15 min */
 var LIVE_KEY = "qb_live";
@@ -1851,7 +1900,7 @@ function home() {
     groupeSaveHint();
 }
 /* ===================== HÔTE (ÉCRAN TV) ===================== */
-var DEFAULTS = { n: 15, time: 20, cats: Object.keys(CATS), themes: null, auto: true, bar: "", hideQ: true, quiz: "builtin", season: true, prizes: ["", "", ""], lmin: 2, lnq: 15, lnb: 10, lmix: "alt", lend: 60, diff: "mix", calib: true, fmt: "qcm", bgs: 4, bgt: true, teams: false, fin: false, calm: false };
+var DEFAULTS = { n: 15, time: 20, cats: Object.keys(CATS), themes: null, auto: true, bar: "", hideQ: true, quiz: "builtin", season: true, prizes: ["", "", ""], lmin: 2, lnq: 15, lnb: 10, lmix: "alt", lend: 60, diff: "mix", calib: true, fmt: "qcm", bgs: 4, bgt: true, teams: false, fin: false, calm: false, vannes: true, react: true, recap: true };
 var H = {
     peer: null, code: "", players: new Map(), phase: "lobby",
     settings: (function () { var st = Object.assign({}, DEFAULTS, store.get("qb_settings", {})); if (!st.autoV2) {
@@ -2257,6 +2306,8 @@ function hostData(conn, d) {
         if (p && fq && d.qi <= H.qi && (d.qi < H.qi || H.phase !== "question") && FLAGS.add(fq, p.pid) && H.mode === "regie")
             toast("🚩 " + p.name + " signale une question");
     }
+    else if (d.t === "react")
+        rxHost(H.players.get(conn.pid), d.e);
     else if (d.t === "ready") {
         var p = H.players.get(conn.pid);
         if (!p || H.phase !== "lobby")
@@ -2306,7 +2357,7 @@ function onRosterChange() {
 }
 function playerState(p) {
     var s = { t: "state", pid: p.pid, name: p.name, av: p.av, col: p.col, phase: H.phase, score: p.score, players: H.players.size, bar: H.settings.bar,
-        season: H.settings.season ? (p.season || seasonOf(p.hid)) : null, seasonName: SEASON.data().nom };
+        season: H.settings.season ? (p.season || seasonOf(p.hid)) : null, seasonName: SEASON.data().nom, rx: rxOn() };
     if (H.libre && H.phase === "lobby")
         s.libre = Object.assign(libreInfo(), { me: !!p.ready, idle: idleLeft(p) });
     var q = H.qs[H.qi];
@@ -2339,7 +2390,7 @@ function playerState(p) {
         ranking();
         var a = H.answers.get(p.pid);
         Object.assign(s, { qi: H.qi, total: H.qs.length, correct: q.correct, correctText: q.full || q.choices[q.correct],
-            mine: a ? a.choice : null, gain: H.lastGain.get(p.pid) || 0, rank: p.rank, streak: p.streak, x2: q.x2 || 0, flag: !!q.sk && !(q.fl && q.fl[p.pid]) });
+            mine: a ? a.choice : null, gain: H.lastGain.get(p.pid) || 0, rank: p.rank, streak: p.streak, x2: q.x2 || 0, roast: q.roast ? { me: q.roast.pid === p.pid, name: q.roast.name, msg: q.roast.msg } : null, flag: !!q.sk && !(q.fl && q.fl[p.pid]) });
         if (q.kind === "bingo") {
             s.kind = "bingo";
             s.correct = null;
@@ -2373,6 +2424,10 @@ function playerState(p) {
             s.podium = tl.slice(0, 3).map(function (x) { return ({ name: x.name, score: x.score, av: x.av, col: x.col }); });
             s.prize = me.rank <= 3 && me.score > 0 && hasPrizes() ? prizesOf()[me.rank - 1] : "";
         }
+    }
+    if (H.phase === "end") {
+        s.recap = endRecap();
+        s.mok = [p.nOk || 0, p.nAns || 0];
     }
     return s;
 }
@@ -2958,6 +3013,7 @@ function reveal() {
             H.lastGain.set(p.pid, g);
         }
         else {
+            p.ps = p.streak;
             p.streak = 0;
             var g0 = es ? (es[p.pid] || 0) * mul : 0;
             p.score += g0;
@@ -2983,7 +3039,7 @@ function reveal() {
 /* enchaînement automatique : 5 s entre deux questions, sauf si l'animateur a mis en pause */
 var AUTO_GAP = 5000;
 function autoNext() { clearTimeout(H.autoT); if (!H.solo && (H.settings.auto || H.libre) && !H.paused && (H.phase === "reveal" || H.phase === "leaderboard"))
-    H.autoT = setTimeout(advance, H.phase === "leaderboard" ? AUTO_GAP + 3000 + (H.zap ? ZAP_MS : 0) : bgCur() && H.qi >= H.qs.length - 1 && !H.bg.now.length ? 20000 : AUTO_GAP); }
+    H.autoT = setTimeout(advance, H.phase === "leaderboard" ? AUTO_GAP + 3000 + (H.zap ? ZAP_MS : 0) : bgCur() && H.qi >= H.qs.length - 1 && !H.bg.now.length ? 20000 : AUTO_GAP + (H.phase === "reveal" && H.qs[H.qi] && H.qs[H.qi].roast ? 3000 : 0)); }
 function togglePause(on) {
     H.paused = on == null ? !H.paused : !!on;
     if (H.paused)
@@ -2994,53 +3050,232 @@ function togglePause(on) {
     broadcast();
     renderHost();
 }
-/* Un seul joueur s'est trompé (tous les autres ont trouvé) : petite vanne affichée sur l'écran */
+/* Un seul joueur s'est trompé alors que les autres ont trouvé : petite moquerie sur l'écran et sur son téléphone.
+   {n} = son nom. Jamais deux fois la même dans une partie ; les listes dépendent de la situation et du thème. */
 var ROASTS = [
     "Tout le monde a trouvé… sauf {n} ! 😅",
     "{n} a tenté un coup en solo. Raté ! 🙈",
-    "C'était un piège… et {n} a foncé dedans 🪤",
+    "C'était un piège… et {n} a foncé dedans 🕳️",
     "On applaudit {n}, unique rebelle de la question ! 👏",
     "{n} a misé sur l'originalité. Le jury n'a pas suivi 🎭",
     "Toute la salle a trouvé. {n}, on t'aime quand même ❤️",
     "{n} voulait laisser gagner les autres. Quelle générosité 😇",
     "🚨 Alerte : une seule erreur dans la salle, et c'est {n} !",
-    "Même le DJ avait trouvé, {n}… 🎧",
-    "{n} a joué à pile ou face. C'est tombé à côté 🪙",
+    "{n} a joué à pile ou face. C'est tombé à côté 🙃",
     "{n}, la bonne réponse te faisait coucou pourtant 👋",
-    "Dédicace spéciale à {n}, seul·e contre tous 🫡"
+    "Dédicace spéciale à {n}, contre vents et marées 💪",
+    "Une minute de silence pour la réponse de {n} 🕯️",
+    "{n} a répondu avec le cœur. Dommage, il fallait la tête 🧠",
+    "Le cerveau de {n} est en cours de mise à jour… 12 % ⏳",
+    "Erreur 404 : réponse de {n} introuvable 💻",
+    "{n} vit dans un univers parallèle où c'était la bonne réponse 🌀",
+    "Personne n'est parfait. Merci à {n} pour la démonstration 🎓",
+    "{n} a demandé conseil à son poisson rouge 🐠",
+    "Ce n'est pas une erreur, c'est du style. Signé {n} 💅",
+    "On cherchait une seule mauvaise réponse. {n} l'a trouvée ! 🔍",
+    "{n} vient d'inventer une nouvelle vérité 📰",
+    "Le doigt de {n} a glissé. On va dire ça 👉",
+    "{n} a eu une chance sur quatre… et l'a bien évitée 🎲",
+    "Même la plante verte avait trouvé, {n} 🌿",
+    "Quelqu'un peut relire la question à {n}, doucement ? 📖",
+    "{n} teste si on suit. Oui, on suit 👀",
+    "Oscar de la réponse la plus audacieuse : {n} 🏆",
+    "Pas de panique {n}, le ridicule ne tue pas 😎",
+    "{n} a lu la question avec les yeux fermés 😴",
+    "Et la palme du hors-sujet revient à… {n} ! 🌴",
+    "On garde cette réponse de {n} pour son anniversaire 🎂",
+    "{n} a choisi la réponse décorative 🖼️",
+    "Merci {n}, tu fais du bien à la confiance des autres 🤝",
+    "La réponse de {n} a pris la mauvaise sortie au rond-point 🚗",
+    "Quand tout le monde va à droite, {n} prend l'ascenseur ⬆️",
+    "{n}, on te laisse le bénéfice du doute. Petit, le doute 🔎"
 ];
 var ROASTS_BT = [
     "{n}, on te prête un casque pour la prochaine ? 🎧",
     "{n} a dû confondre avec une autre chanson… 🎶",
     "Les oreilles de {n} sont en pause ce soir 👂",
-    "{n} chantait sûrement trop fort pour écouter 🎤"
+    "{n} chantait sûrement trop fort pour écouter 🎤",
+    "Même le DJ avait trouvé, {n}… 🎧",
+    "{n} écoute la musique en mode avion ✈️",
+    "Shazam refuse de travailler avec {n} 📵",
+    "{n} a reconnu la chanson. Juste pas la bonne 🎼",
+    "Fausse note de {n} devant tout le public 🎻",
+    "{n} a l'oreille musicale… de l'autre côté 🙉"
 ];
+/* selon le thème de la question */
+var ROASTS_TH = {
+    hist: ["{n} vient de réécrire l'Histoire 📜", "Le prof d'histoire de {n} vient de soupirer 🏰"],
+    geo: ["Ne laissez surtout pas {n} tenir la carte 🗺️", "Le GPS de {n} recalcule l'itinéraire… 🧭"],
+    sci: ["L'expérience de {n} vient d'exploser au labo 🧪", "Einstein a refermé la porte devant {n} 🔬"],
+    sport: ["Carton jaune pour {n} ! ✋", "{n} vient de marquer contre son camp ⚽"],
+    cine: ["Coupez ! {n}, on la refait 🎬", "{n} a piqué du nez devant le film 🍿"],
+    nat: ["Même le paresseux a répondu mieux que {n} 🐌", "{n} a pris une vache pour un cheval 🐄"],
+    vin: ["{n} a laissé brûler la réponse 🍳", "Le chef renvoie l'assiette de {n} en cuisine 👨‍🍳"],
+    lang: ["Le dictionnaire de {n} a des pages en moins 📚", "Bescherelle a bloqué le numéro de {n} ✏️"],
+    jv: ["Game over pour {n}. Remettez une pièce 🕹️", "{n} joue avec la manette débranchée 🎮"],
+    chif: ["La calculatrice de {n} a démissionné 🧮", "1 + 1 = 11, d'après {n} 🔢"],
+    img: ["Quelqu'un a vu les lunettes de {n} ? 👓", "{n} regardait l'image à l'envers 🙃"],
+    tv: ["{n} avait perdu la télécommande 📺"],
+    celeb: ["{n} n'aura pas sa carte de paparazzi 📸"],
+    bd: ["{n} a sauté une page de la BD 💬"],
+    archeo: ["{n} a creusé au mauvais endroit ⛏️"]
+};
+ROASTS_TH.pays = ROASTS_TH.geo;
+ROASTS_TH.tab = ROASTS_TH.img;
+/* selon ce que le joueur vient de faire */
+var ROASTS_SIT = {
+    fast: ["{n} a répondu plus vite que son ombre. Et à côté 🤠", "Rapide, sûr de soi… et faux. Bravo {n} ! ⚡", "{n} a cliqué avant de lire. Un classique 🏎️"],
+    slow: ["Tout ce temps de réflexion, {n}… pour ça ? 🐌", "{n} a hésité jusqu'à la dernière seconde. Il fallait hésiter encore ⏰"],
+    lead: ["Le trône tremble : {n} se trompe devant tout le monde 👑", "La première place monte à la tête de {n} 🥇"],
+    streak: ["Fin de la belle série de {n}. On l'attendait tous 😈", "{n} était en feu. Quelqu'un a sorti l'extincteur 🧯"],
+    again: ["Encore {n} ! On commence à voir un motif 🔁", "{n}, deuxième exploit en solo. Abonnement annuel ? 🎟️", "Rebelote pour {n} ! 🃏"],
+    many: ["Médaille d'or de l'erreur en solo pour {n} 🏅", "À ce stade, {n} le fait exprès 🎯", "On devrait donner le nom de {n} à cette rubrique 📛"],
+    duel: ["Duel perdu pour {n} ! 🤺", "À deux, c'était 50/50. {n} a pris l'autre moitié 🌗"]
+};
 function roastFor(q) {
-    var e_3, _a;
-    var here = __spreadArray([], __read(H.players.values()), false).filter(function (p) { return p.connected; });
-    if (here.length < 2)
+    if (H.settings.vannes === false || H.solo)
         return null;
-    var miss = here.filter(function (p) { var a = H.answers.get(p.pid); return !(a && a.choice === q.correct); });
-    if (miss.length !== 1 || !H.answers.has(miss[0].pid))
-        return null; // un seul raté, et il a bien répondu (faux)
-    var p = miss[0], list = q.yt && (H.qi % 2) ? ROASTS_BT : ROASTS;
-    var h = H.qi * 7;
-    try {
-        for (var _b = __values((H.gid + p.name)), _c = _b.next(); !_c.done; _c = _b.next()) {
-            var ch = _c.value;
-            h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-        }
-    }
-    catch (e_3_1) { e_3 = { error: e_3_1 }; }
-    finally {
-        try {
-            if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
-        }
-        finally { if (e_3) throw e_3.error; }
-    }
-    return { pid: p.pid, name: p.name, av: p.av, col: p.col, msg: list[h % list.length] };
+    var ans = [], away = false;
+    H.players.forEach(function (p) { var a = H.answers.get(p.pid); if (a)
+        ans.push([p, a]);
+    else if (p.connected)
+        away = true; });
+    var miss = ans.filter(function (x) { return x[1].choice !== q.correct; });
+    if (ans.length < 2 || miss.length !== 1)
+        return null; // une seule mauvaise réponse ; ceux qui n'ont pas répondu ne comptent pas
+    var p = miss[0][0], a = miss[0][1], lim = H.settings.time * 1000, used = {}, solo = 0;
+    H.qs.forEach(function (x) { if (x.roast) {
+        used[x.roast.msg] = 1;
+        if (x.roast.pid === p.pid)
+            solo++;
+    } });
+    var before = function (x) { return x.score - (H.lastGain.get(x.pid) || 0); }, lead = H.qi > 2 && before(p) > 0;
+    H.players.forEach(function (x) { if (x !== p && before(x) >= before(p))
+        lead = false; });
+    var S = ROASTS_SIT, sit = solo >= 2 ? S.many : solo === 1 ? S.again : (p.ps || 0) >= 4 ? S.streak : lead ? S.lead : a.t < 2000 ? S.fast : a.t > lim * .85 ? S.slow : ans.length === 2 ? S.duel : [];
+    var k = q._r && q._r.k || Object.keys(CATS).filter(function (c) { return String(q.c || "").indexOf(CATS[c]) === 0; })[0] || "";
+    var free = function (l) { return (l || []).filter(function (m) { return !used[m] && !(away && /tout le monde a|toute la salle|dans la salle/i.test(m)); }); };
+    // la situation d'abord, puis une fois sur deux le thème, sinon la liste générale
+    var lists = [free(sit), Math.random() < .5 ? free(q.yt ? ROASTS_BT : ROASTS_TH[k]) : [], free(ROASTS), free(ROASTS_BT.length && q.yt ? ROASTS_BT : []), ROASTS.slice(1)];
+    var l = lists.filter(function (x) { return x.length; })[0];
+    return { pid: p.pid, name: p.name, av: p.av, col: p.col, msg: pick(l) };
 }
 var roastHTML = function (r) { return esc(r.msg).replace("{n}", "<em>".concat(esc(r.name), "</em>")); };
+/* ===================== RÉACTIONS : les téléphones envoient des emojis sur la TV ===================== */
+var RX = ["👏", "😂", "🔥", "😱", "🙈", "❤️"], RX_GAP = 700;
+var rxOn = function () { return H.settings.react !== false && !H.solo && (H.phase === "lobby" || H.phase === "reveal" || H.phase === "leaderboard" || H.phase === "end"); };
+/* côté partie : une réaction par joueur toutes les 0,7 s, 12 par seconde au total */
+function rxHost(p, e) {
+    var now = Date.now(), i = Math.round(+e);
+    if (!p || !(i >= 0 && i < RX.length) || !rxOn() || now - (p.rxAt || 0) < RX_GAP - 100)
+        return;
+    H.rxL = (H.rxL || []).filter(function (t) { return now - t < 1000; });
+    if (H.rxL.length >= 12)
+        return;
+    H.rxL.push(now);
+    p.rxAt = now;
+    p.rxN = (p.rxN || 0) + 1;
+    var m = { t: "react", e: i, n: String(p.name).slice(0, 14), c: okCol(p.col) };
+    if (TVCH)
+        TVCH.postMessage(m);
+    if (H.mode === "ecran")
+        rxShow(m);
+    (H.tvs || []).forEach(function (c) { if (c.open)
+        try {
+            c.send(m);
+        }
+        catch (e) { } });
+}
+/* côté TV : les emojis montent sur les bords, jamais sur la question ; 14 à la fois au plus (projecteur 2 Go) */
+var rxSide = 0;
+function rxShow(m) {
+    var box = document.getElementById("rx");
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "rx";
+        box.setAttribute("aria-hidden", "true");
+        document.body.appendChild(box);
+    }
+    if (box.children.length >= 14)
+        box.removeChild(box.firstChild);
+    var d = document.createElement("div"), side = rxSide++ % 2;
+    d.className = "rx1";
+    d.style[side ? "right" : "left"] = (0.6 + Math.random() * 5).toFixed(1) + "vw";
+    d.innerHTML = "<i>" + RX[m.e] + "</i><b style=\"--pc:" + okCol(m.c) + "\">" + esc(m.n) + "</b>";
+    box.appendChild(d);
+    setTimeout(function () { if (d.parentNode)
+        d.parentNode.removeChild(d); }, 3200);
+}
+/* côté téléphone */
+function rxBar(s) {
+    var ph = app.querySelector(".ph");
+    if (!s.rx || !ph || ph.querySelector(".rxb"))
+        return;
+    var b = document.createElement("div");
+    b.className = "rxb";
+    b.innerHTML = RX.map(function (e, i) { return "<button type=\"button\" data-rx=\"" + i + "\" aria-label=\"Réaction " + e + "\">" + e + "</button>"; }).join("");
+    ph.appendChild(b);
+    b.onclick = function (ev) {
+        var t = ev.target.closest && ev.target.closest("[data-rx]"), now = Date.now();
+        if (!t || now - (P.rxAt || 0) < RX_GAP)
+            return;
+        P.rxAt = now;
+        t.classList.remove("go");
+        void t.offsetWidth;
+        t.classList.add("go");
+        pSend({ t: "react", e: +t.dataset.rx });
+    };
+}
+/* ===================== BILAN DE FIN DE PARTIE ===================== */
+var fmtS = function (d) { return (Math.round(d) / 10).toFixed(1).replace(".", ",") + " s"; };
+function endRecap() {
+    if (H.solo || H.players.size < 2 || !H.qs.length || H.settings.recap === false)
+        return null;
+    var S = {}, worst = null, nq = 0;
+    H.players.forEach(function (p) { S[p.pid] = { p: p, ok: 0, n: 0, t: 0, m: 0 }; });
+    H.qs.forEach(function (q) {
+        if (q.kind === "bingo")
+            return;
+        var n = 0, ok = 0;
+        Object.keys(q.res || {}).forEach(function (pid) { var x = q.res[pid]; n++; if (x[1])
+            ok++; if (S[pid]) {
+            S[pid].n++;
+            if (x[1]) {
+                S[pid].ok++;
+                S[pid].t += x[0];
+            }
+        } });
+        if (n)
+            nq++;
+        if (q.roast && S[q.roast.pid])
+            S[q.roast.pid].m++;
+        if (n >= 2 && ok < n && (!worst || ok / n < worst.r || (ok / n === worst.r && n > worst.n)))
+            worst = { r: ok / n, ok: ok, n: n, q: q };
+    });
+    var L = Object.keys(S).map(function (k) { return S[k]; }), out = [], who = function (l) { return l.slice(0, 2).map(function (x) { return { name: x.p.name, av: x.p.av, col: x.p.col, pid: x.p.pid }; }); };
+    var best = function (l, f) { var m = Math.max.apply(null, l.map(f)); return l.filter(function (x) { return f(x) === m; }); };
+    var min = Math.max(2, Math.ceil(nq / 4)), fast = L.filter(function (x) { return x.ok >= min; });
+    if (fast.length) {
+        var f = best(fast, function (x) { return -x.t / x.ok; });
+        out.push({ ic: "⚡", t: "Le plus rapide", who: who(f), v: fmtS(f[0].t / f[0].ok) + " en moyenne par bonne réponse" });
+    }
+    var st = best(L, function (x) { return x.p.maxStreak || 0; });
+    if ((st[0].p.maxStreak || 0) >= 3 && st.length <= 2)
+        out.push({ ic: "🔥", t: "La plus belle série", who: who(st), v: st[0].p.maxStreak + " bonnes réponses de suite" });
+    var mo = best(L, function (x) { return x.m; });
+    if (mo[0].m && mo.length <= 2)
+        out.push({ ic: "🙈", t: "Le plus moqué", who: who(mo), v: "seul à se tromper " + (mo[0].m > 1 ? mo[0].m + " fois" : "une fois") });
+    if (worst) {
+        var w = worst.q, txt = w.yt ? "🎵 " + (w.full || w.choices[w.correct]) : w.q;
+        out.push({ ic: "😱", t: "La question la plus ratée", txt: String(txt).slice(0, 140), rep: w.yt ? "" : w.kind === "est" ? fmtN(w.est.v) + (w.est.u ? " " + w.est.u : "") : String(w.choices[w.correct]).slice(0, 80), v: worst.ok ? worst.ok + " bonne" + (worst.ok > 1 ? "s" : "") + " réponse" + (worst.ok > 1 ? "s" : "") + " sur " + worst.n : "personne n'a trouvé" });
+    }
+    return out.length ? out : null;
+}
+var recapCard = function (c, i) {
+    return "<div class=\"rc" + (c.txt ? " rq" : "") + "\" style=\"animation-delay:" + i * 350 + "ms\"><div class=\"rci\">" + c.ic + "</div><div class=\"rcb\"><small>" + esc(c.t) + "</small>"
+        + (c.who ? "<div class=\"rcw\">" + c.who.map(function (w) { return "<span style=\"--pc:" + okCol(w.col) + "\">" + avHTML(w, "sm") + "<b>" + esc(w.name) + "</b></span>"; }).join("") + "</div>" : "<b class=\"rct\">" + esc(c.txt) + "</b>" + (c.rep ? "<em>→ " + esc(c.rep) + "</em>" : ""))
+        + "<span class=\"rcv\">" + esc(c.v) + "</span></div></div>";
+};
 /* ⚡ joueur le plus rapide : la bonne réponse la plus rapide des 5 dernières questions */
 var ZAP_MS = 3000;
 function zapOf() {
@@ -4866,7 +5101,7 @@ function openBulk(z) {
 /* ===================== ÉCRAN TV (affichage public, alimenté par la régie) ===================== */
 var TVCH = ("BroadcastChannel" in window) ? new BroadcastChannel("tlop-tv-" + NS) : null;
 var DSP = { T: null, raf: 0, qrUrl: "", qrNode: null, standalone: false, endKey: "", endT0: 0, endTm: 0 };
-var END_POD = 15000, END_SSN = 15000; // fin de partie : podium 15 s, classement de la saison 15 s, en boucle
+var END_POD = 15000, END_REC = 14000, END_SSN = 15000; // fin de partie : podium 15 s, bilan 14 s, classement de la saison 15 s, en boucle
 function displayState() {
     var counts = [0, 0, 0, 0];
     H.answers.forEach(function (a) { if (a.choice >= 0)
@@ -4885,6 +5120,7 @@ function displayState() {
         endsIn: H.phase === "question" ? leftMs() : 0, wait: H.phase === "question" && H.ytWait, board: boardDue(),
         roast: H.phase === "reveal" && q && q.roast ? q.roast : null, prizes: hasPrizes() ? prizesOf() : null,
         season: H.view === "season" ? seasonTable().slice(0, 10) : null, seasonName: SEASON.data().nom,
+        recap: H.phase === "end" ? endRecap() : null,
         eseason: H.phase === "end" && H.settings.season ? (function () { var here = new Set(__spreadArray([], __read(H.players.values()), false).map(function (p) { return p.hid; }).filter(Boolean)); return seasonTable().slice(0, 10).map(function (x) { return ({ rank: x.rank, n: x.n, av: x.av, c: x.c, pts: x.pts, parties: x.parties, here: here.has(x.h) }); }); })() : null,
         lseason: H.phase === "lobby" && H.settings.season ? (function () { var here = new Set(__spreadArray([], __read(H.players.values()), false).map(function (p) { return p.hid; }).filter(Boolean)); return seasonTable().slice(0, 8).map(function (x) { return ({ rank: x.rank, n: x.n, av: x.av, c: x.c, pts: x.pts, here: here.has(x.h) }); }); })() : null };
 }
@@ -5118,7 +5354,10 @@ function remoteTV(code) {
                                 c.on("open", function () { DSP.link = function (m) { if (c.open)
                                     c.send(m); }; c.send({ t: "tvjoin", snd: QS.get("son") !== "0" }); });
                                 c.on("data", function (d) { if (g !== gen)
-                                    return; seen = Date.now(); tvLost(null); if (d && d.t === "dstate") {
+                                    return; seen = Date.now(); tvLost(null); if (d && d.t === "react") {
+                                    rxShow(d);
+                                    return;
+                                } if (d && d.t === "dstate") {
                                     last = Date.now();
                                     d.ctl = false;
                                     d.ytHere = !!d.ytHere && QS.get("son") !== "0";
@@ -5793,12 +6032,13 @@ function renderDisplay(T) {
             DSP.endT0 = Date.now();
         }
         clearTimeout(DSP.endTm);
-        var cyc = END_POD + END_SSN, el = (Date.now() - DSP.endT0) % cyc, showS = !!(T.eseason && T.eseason.length) && el >= END_POD;
-        if (T.eseason && T.eseason.length)
+        var t1 = END_POD + (T.recap ? END_REC : 0), cyc = t1 + (T.eseason && T.eseason.length ? END_SSN : 0), el = (Date.now() - DSP.endT0) % cyc, showR = !!T.recap && el >= END_POD && el < t1, showS = el >= t1;
+        if (cyc > END_POD)
             DSP.endTm = setTimeout(function () { if (DSP.T === T)
-                renderDisplay(T); }, (showS ? cyc - el : END_POD - el) + 30);
+                renderDisplay(T); }, (showS ? cyc : showR ? t1 : END_POD) - el + 30);
         var again = "<div style=\"display:flex;justify-content:center;align-items:center;gap:1em\">".concat(T.libre && T.libre.end != null ? "<span class=\"lfree-end\">\uD83E\uDD16 Retour \u00E0 la salle d'attente dans <b data-cd=\"".concat(T.libre.end, "\">").concat(Math.ceil(T.libre.end / 1000), "</b> s</span>") : '').concat(T.ctl ? '<button class="ctl" id="again">Nouvelle partie</button>' : '', "</div>");
         app.innerHTML = showS ? "<div class=\"tv endseason\">".concat(dHead(T), "<div class=\"lb\"><h2>\uD83C\uDFC6 ").concat(esc(T.seasonName || "Classement de la saison"), "</h2>\n      ").concat(T.eseason.map(function (p, i) { return "<div class=\"row ".concat(p.here ? 'here' : '', "\" style=\"animation-delay:").concat(i * 90, "ms;--pc:").concat(okCol(p.c), "\"><span class=\"rk\">").concat(p.rank, "</span>").concat(avHTML({ av: p.av, col: p.c }), "<span class=\"nm\">").concat(esc(p.n), "</span>").concat(p.here ? '<span class="hb">ce soir</span>' : '', "<span class=\"gain muted\">").concat(p.parties, " partie").concat(p.parties > 1 ? 's' : '', "</span><span class=\"sc\">").concat(p.pts, " pts</span></div>"); }).join(""), "\n      </div>").concat(again, "</div>")
+            : showR ? "<div class=\"tv endrec\">".concat(dHead(T), "<h2>\uD83D\uDCCB Le bilan de la partie</h2><div class=\"rcs n").concat(T.recap.length, "\">").concat(T.recap.map(recapCard).join(""), "</div>").concat(again, "</div>")
             : "<div class=\"tv endpod\">".concat(dHead(T), "\n      <h2 style=\"text-align:center;font-size:2.6em\">\uD83C\uDFC6 Podium</h2>\n      <div class=\"podium\">").concat(step(b, "p2", 2)).concat(step(a, "p1", 1)).concat(step(c, "p3", 3), "</div>\n      ").concat(again, "</div>");
     }
     soloUI(T);
@@ -5885,7 +6125,8 @@ function displayWindow() {
     }
     var lastSeen = 0;
     DSP.link = function (m) { return TVCH.postMessage(m); };
-    TVCH.onmessage = function (e) { var d = e.data; if (d && d.t === "dstate") {
+    TVCH.onmessage = function (e) { var d = e.data; if (d && d.t === "react")
+        rxShow(d); if (d && d.t === "dstate") {
         lastSeen = Date.now();
         d.ctl = false;
         renderDisplay(d);
@@ -6138,6 +6379,12 @@ var CLOUD = { status: "", at: 0, busy: false, set: function (s) { this.status = 
     } },
 };
 function cloudBadge() {
+    var c = SB.state();
+    if (c && !GH.token())
+        return sbText(c) + " <button class=\"btn " + (c.on ? "ghost " : "") + "sm\" data-sb>" + (c.on ? "Réglages" : "Sauvegarder en ligne") + "</button>";
+    return (c ? sbText(c) + " <button class=\"btn ghost sm\" data-sb>" + (c.on ? "Réglages" : "Activer") + "</button><br>" : "") + ghBadge();
+}
+function ghBadge() {
     if (!GH.repo())
         return "<span class=\"muted\">\u2601\uFE0F Sauvegarde en ligne disponible une fois le site publi\u00E9 sur GitHub</span>";
     if (!GH.token())
@@ -6153,6 +6400,7 @@ function cloudBadge() {
             : "<span class=\"ok-t\">\u2601\uFE0F Sauvegard\u00E9 en ligne".concat(t ? " · " + t : "", "</span> <button class=\"btn ghost sm\" data-gh>R\u00E9glages</button>");
 }
 function bindCloud(root) {
+    (root || document).querySelectorAll("[data-sb]").forEach(function (b) { return b.onclick = function () { return openSeasonCloud(); }; });
     (root || document).querySelectorAll("[data-gh]").forEach(function (b) { return b.onclick = openGitHub; });
     (root || document).querySelectorAll("[data-sync]").forEach(function (b) { return b.onclick = function () { syncQuizzes(true); SEASON.sync(); }; });
 }
@@ -6319,6 +6567,187 @@ function syncQuizzes(force) {
     });
 }
 /* ===================== SAISON (classement annuel, bonus / malus) ===================== */
+/* ===================== SAISON EN LIGNE (Supabase) =====================
+   Le classement est chiffré sur l'appareil (AES-GCM) avec une clé tirée du code de groupe : la base ne voit que du charabia.
+   Une seule saisie du code par appareil qui anime. Plusieurs appareils : les points s'additionnent, rien n'est écrasé. */
+var SB_SQL = "-- TuL'asOuPas : sauvegarde en ligne du classement de saison.\n-- À coller UNE SEULE FOIS dans Supabase → SQL Editor → New query → Run.\ncreate table if not exists public.tlop_saison (\n  g text primary key check (length(g) = 64),\n  d text not null check (length(d) < 4000000),\n  rev integer not null default 1,\n  maj timestamptz not null default now()\n);\nalter table public.tlop_saison enable row level security;\nrevoke all on table public.tlop_saison from anon, authenticated;\n\ncreate or replace function public.tlop_lire(p_g text) returns json\nlanguage sql stable security definer set search_path = '' as $$\n  select json_build_object('d', t.d, 'rev', t.rev) from public.tlop_saison t where t.g = p_g\n$$;\n\ncreate or replace function public.tlop_ecrire(p_g text, p_d text, p_rev integer) returns integer\nlanguage plpgsql security definer set search_path = '' as $$\ndeclare n integer;\nbegin\n  if p_rev = 0 then\n    if (select count(*) from public.tlop_saison) >= 50 then return -1; end if;\n    insert into public.tlop_saison (g, d) values (p_g, p_d) on conflict (g) do nothing;\n    get diagnostics n = row_count;\n    return n;\n  end if;\n  update public.tlop_saison t set d = p_d, rev = t.rev + 1, maj = now()\n    where t.g = p_g and t.rev = p_rev returning t.rev into n;\n  return coalesce(n, 0);\nend $$;\n\nrevoke all on function public.tlop_lire(text) from public;\nrevoke all on function public.tlop_ecrire(text, text, integer) from public;\ngrant execute on function public.tlop_lire(text) to anon, authenticated;\ngrant execute on function public.tlop_ecrire(text, text, integer) to anon, authenticated;\nnotify pgrst, 'reload schema';\n";
+var SB = {
+    status: "", msg: "", at: 0, _p: null,
+    cfg: function () { var c = CONFIG.RELAIS_SUPABASE; return c && c.url && c.key ? { url: String(c.url).replace(/\/+$/, ""), key: String(c.key) } : null; },
+    ready: function () { var k = store.get("qb_sb", null); return !!(this.cfg() && k && k.g && k.k); },
+    norm: function (c) { return String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, ""); },
+    derive: function (code) {
+        var salt = new TextEncoder().encode("tlop-saison|" + this.cfg().url);
+        return crypto.subtle.importKey("raw", new TextEncoder().encode(this.norm(code)), "PBKDF2", false, ["deriveBits"]).then(function (b) {
+            return crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: 200000, hash: "SHA-256" }, b, 512);
+        }).then(function (bits) {
+            var u = new Uint8Array(bits), g = "";
+            for (var i = 0; i < 32; i++)
+                g += ("0" + u[i].toString(16)).slice(-2);
+            return { g: g, k: b64FromBytes(u.slice(32)) };
+        });
+    },
+    key: function (k) { return crypto.subtle.importKey("raw", bytesFromB64(k.k), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); },
+    enc: function (k, o) { var iv = crypto.getRandomValues(new Uint8Array(12)); return this.key(k).then(function (c) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, c, new TextEncoder().encode(JSON.stringify(o))); }).then(function (ct) { return b64FromBytes(iv) + "." + b64FromBytes(new Uint8Array(ct)); }); },
+    dec: function (k, s) { var p = String(s).split("."); return this.key(k).then(function (c) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytesFromB64(p[0]) }, c, bytesFromB64(p[1])); }).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); }); },
+    rpc: function (fn, body) {
+        var c = this.cfg(), ctl = "AbortController" in window ? new AbortController() : null, t = setTimeout(function () { if (ctl)
+            ctl.abort(); }, 12000);
+        return fetch(c.url + "/rest/v1/rpc/" + fn, { method: "POST", cache: "no-store", headers: { apikey: c.key, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined }).then(function (r) {
+            clearTimeout(t);
+            if (r.status === 404)
+                throw new Error("le code SQL n'a pas encore été collé dans Supabase");
+            if (r.status === 540 || r.status >= 500)
+                throw new Error("projet Supabase en pause ou indisponible");
+            if (!r.ok)
+                throw new Error("Supabase refuse la demande (erreur " + r.status + ")");
+            return r.json();
+        }, function () { clearTimeout(t); throw new Error("Supabase injoignable (pas d'internet, ou projet en pause)"); });
+    },
+    /* lit la version en ligne, fusionne avec celle de l'appareil, réécrit si besoin ; recommence si un autre appareil a écrit entre-temps */
+    round: function (k, left) {
+        var me = this;
+        return me.rpc("tlop_lire", { p_g: k.g }).then(function (row) {
+            return Promise.resolve(row && row.d ? me.dec(k, row.d) : null).then(function (remote) {
+                var merged = mergeSeason(remote, SEASON.data());
+                if (remote && seasonSig(remote) === seasonSig(merged))
+                    return merged;
+                merged.maj = Date.now();
+                return me.enc(k, merged).then(function (d) { return me.rpc("tlop_ecrire", { p_g: k.g, p_d: d, p_rev: row && row.rev || 0 }); }).then(function (rev) {
+                    if (rev > 0)
+                        return merged;
+                    if (rev < 0 || left <= 0)
+                        throw new Error("sauvegarde refusée par la base");
+                    return new Promise(function (r) { setTimeout(r, 200 + Math.random() * 600); }).then(function () { return me.round(k, left - 1); });
+                });
+            });
+        });
+    },
+    sync: function () {
+        var me = this;
+        if (!me.ready())
+            return Promise.resolve(false);
+        if (me._p) { // déjà en cours : on repasse juste après
+            me._again = true;
+            return me._p;
+        }
+        me.set("busy");
+        me._p = me.round(store.get("qb_sb", null), 5).then(function (m) {
+            var s = mergeSeason(m, SEASON.data()), late = seasonSig(s) !== seasonSig(m); // points gagnés pendant l'envoi
+            store.set("qb_season", s);
+            store.set("qb_season_dirty", late);
+            me._again = me._again || late;
+            me.at = Date.now();
+            me.set("ok");
+            return true;
+        }).catch(function (e) { me.set("err", e && e.message || "erreur inconnue"); return false; }).then(function (ok) {
+            me._p = null;
+            if (me._again && ok) {
+                me._again = false;
+                return me.sync();
+            }
+            me._again = false;
+            clearTimeout(me._r);
+            if (!ok && typeof H !== "undefined" && H.code)
+                me._r = setTimeout(function () { me.sync(); }, 60000); // nouvel essai tout seul pendant la soirée
+            return ok;
+        });
+        return me._p;
+    },
+    set: function (st, msg) {
+        this.status = st;
+        this.msg = msg || "";
+        document.querySelectorAll("#cloudst").forEach(function (el) { el.innerHTML = cloudBadge(); bindCloud(el); });
+        if (st !== "busy" && typeof H !== "undefined" && H.code) {
+            pushDisplay();
+            sendAdmins();
+        }
+    },
+    /* premier code saisi sur cet appareil : vérifie la base avant d'enregistrer la clé */
+    join: function (code) {
+        var me = this;
+        if (!me.cfg())
+            return Promise.reject(new Error("Supabase n'est pas réglé dans config.js"));
+        if (me.norm(code).length < 8)
+            return Promise.reject(new Error("8 caractères minimum"));
+        if (!(window.crypto && crypto.subtle))
+            return Promise.reject(new Error("navigateur trop ancien"));
+        var k = null, neuf = false;
+        return me.derive(code).then(function (x) { k = x; return me.rpc("tlop_lire", { p_g: k.g }); }).then(function (row) {
+            neuf = !row;
+            store.set("qb_sb", k);
+            return me.sync();
+        }).then(function (ok) { if (!ok) {
+            store.del("qb_sb");
+            throw new Error(me.msg);
+        } return neuf; });
+    },
+    state: function () { return this.cfg() ? { on: this.ready(), st: this.status, msg: this.msg, at: this.at } : null; }
+};
+function sbText(c) {
+    return !c.on ? "<span class=\"warn-t\">\u2601\uFE0F Classement de saison gardé seulement sur l'appareil qui anime</span>"
+        : c.st === "err" ? "<span class=\"warn-t\">\u2601\uFE0F Classement pas envoyé : " + esc(c.msg) + ". Rien n'est perdu, nouvel essai automatique.</span>"
+            : c.st === "busy" ? "<span class=\"muted\">\u2601\uFE0F Envoi du classement…</span>"
+                : "<span class=\"ok-t\">\u2601\uFE0F Classement sauvegardé en ligne" + (c.at ? " · " + new Date(c.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "") + "</span>";
+}
+/* rs : envoi vers l'appareil qui anime (télécommande) ; absent = cet appareil */
+function openSeasonCloud(rs) {
+    var on = !rs && SB.ready();
+    var m = modal("<h3>\u2601\uFE0F Classement de saison en ligne</h3>" + (on ? "<p>Activé sur cet appareil. Sur un autre appareil qui anime, saisis le même code de groupe : tous les points se retrouvent.</p>"
+        : "<p>Choisis un <b>code de groupe</b> (8 caractères minimum) et note-le : c'est lui qui rouvre le classement sur un autre appareil. Le même code partout.</p><input id=\"sbc\" type=\"text\" autocomplete=\"off\" autocapitalize=\"off\" spellcheck=\"false\" maxlength=\"60\" placeholder=\"ex. soirees-chez-nous-2026\">")
+        + "<p id=\"sbm\" class=\"muted\" aria-live=\"polite\"></p><details class=\"sbq\"><summary>Première fois : préparer Supabase</summary><p class=\"muted\">Une seule fois pour tout le groupe : copie ce code, puis Supabase → <b>SQL Editor</b> → <b>New query</b> → colle → <b>Run</b>.</p><button class=\"btn ghost sm\" id=\"sbs\">\uD83D\uDCCB Copier le code SQL</button><textarea id=\"sbt\" readonly rows=\"4\"></textarea></details>"
+        + "<div class=\"modal-row\">" + (on ? "<button class=\"btn ghost sm\" id=\"sbf\">Oublier le code ici</button>" : "") + "<span style=\"flex:1\"></span><button class=\"btn ghost\" id=\"cl\">Fermer</button><button class=\"btn\" id=\"sbo\">" + (on ? "Synchroniser" : "Activer") + "</button></div>");
+    var g = function (s) { return m.querySelector(s); }, msg = g("#sbm");
+    g("#sbt").value = SB_SQL;
+    g("#cl").onclick = function () { m.remove(); };
+    g("#sbs").onclick = function () {
+        var t = g("#sbt"), done = function () { toast("Code SQL copié"); }, old = function () { t.focus(); t.select(); try {
+            document.execCommand("copy");
+            done();
+        }
+        catch (e) {
+            toast("Sélectionne le texte et copie-le");
+        } };
+        if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(SB_SQL).then(done, old);
+        else
+            old();
+    };
+    if (g("#sbf"))
+        g("#sbf").onclick = function () { store.del("qb_sb"); SB.set(""); m.remove(); toast("Code oublié : le classement reste sur cet appareil"); };
+    g("#sbo").onclick = function () {
+        var b = g("#sbo");
+        if (rs) {
+            if (SB.norm(g("#sbc").value).length < 8) {
+                msg.textContent = "8 caractères minimum.";
+                return;
+            }
+            rs({ t: "season", op: "cloud", code: g("#sbc").value });
+            m.remove();
+            toast("Code envoyé à l'appareil qui anime");
+            return;
+        }
+        b.disabled = true;
+        msg.textContent = "Vérification…";
+        (on ? SB.sync().then(function (ok) { if (!ok)
+            throw new Error(SB.msg); return false; }) : SB.join(g("#sbc").value)).then(function (neuf) {
+            m.remove();
+            toast(neuf ? "\u2601\uFE0F Classement en ligne créé ✓" : "\u2601\uFE0F Classement à jour ✓");
+            if (typeof H !== "undefined" && H.code)
+                renderHost();
+        }).catch(function (e) { b.disabled = false; msg.innerHTML = "<span class=\"warn-t\">Échec : " + esc(e.message) + "</span>"; });
+    };
+    if (g("#sbc")) {
+        g("#sbc").focus();
+        g("#sbc").onkeydown = function (e) { if (e.key === "Enter")
+            g("#sbo").click(); };
+    }
+}
+/* empreinte d'une saison, pour savoir si deux versions disent la même chose */
+function seasonSig(s) {
+    var J = s.joueurs || {};
+    return JSON.stringify([s.nom, s.raz || 0, s.baremeAt || 0, (s.mv || []).map(function (x) { return x.id; }).sort(), (s.parties || []).map(function (x) { return x.id; }).sort(), Object.keys(J).sort().map(function (h) { return h + (J[h].at || 0); }), (s.oublies || []).slice().sort(), (s.arch || []).map(function (x) { return x.nom; }).sort()]);
+}
 var SPATH = "data/saison.json";
 var BAREME_DEFAUT = { rangs: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], participation: 5, sansFaute: 10, serie5: 5, abandon: -5 };
 function newSeason(nom) { var y = new Date().getFullYear(), m = new Date().getMonth(); return { v: 1, nom: nom || "Saison ".concat(m >= 8 ? y : y - 1, "-").concat(m >= 8 ? y + 1 : y), debut: new Date().toISOString().slice(0, 10), cree: Date.now(), bareme: Object.assign({}, BAREME_DEFAUT), joueurs: {}, mv: [], parties: [] }; }
@@ -6327,9 +6756,20 @@ function mergeSeason(a, b) {
         return b;
     if (!b)
         return a;
-    if ((a.cree || 0) !== (b.cree || 0) || a.nom !== b.nom)
-        return (a.cree || 0) >= (b.cree || 0) ? a : b; // nouvelle saison : la plus récente gagne
-    var out = Object.assign({}, a, { bareme: (b.baremeAt || 0) > (a.baremeAt || 0) ? b.bareme : a.bareme, baremeAt: Math.max(a.baremeAt || 0, b.baremeAt || 0) });
+    // nouvelle saison lancée exprès : la plus récente gagne. Sinon deux appareils ont chacun leur classement : on additionne.
+    if ((a.raz || 0) !== (b.raz || 0))
+{
+        var N = (a.raz || 0) > (b.raz || 0) ? a : b, O = N === a ? b : a, late = function (x) { return x.d > N.raz; }, mvL = (O.mv || []).filter(late), J = {};
+        if (!mvL.length)
+            return N;
+        mvL.forEach(function (x) { if (O.joueurs && O.joueurs[x.h])
+            J[x.h] = O.joueurs[x.h]; });
+        // points gagnés ailleurs depuis le début de cette saison : gardés
+        return mergeSeason(N, { raz: N.raz, cree: N.cree, nom: N.nom, mv: mvL, parties: (O.parties || []).filter(late), joueurs: J });
+    }
+    var arch = {};
+    (a.arch || []).concat(b.arch || []).forEach(function (x) { arch[x.nom] = x; });
+    var out = Object.assign({}, a, { nom: !a.raz && (b.mv || []).length > (a.mv || []).length ? b.nom : a.nom, cree: Math.min(a.cree || 0, b.cree || 0), maj: Math.max(a.maj || 0, b.maj || 0), arch: Object.values(arch).slice(-10), bareme: (b.baremeAt || 0) > (a.baremeAt || 0) ? b.bareme : a.bareme, baremeAt: Math.max(a.baremeAt || 0, b.baremeAt || 0) });
     var gone = new Set(__spreadArray(__spreadArray([], __read((a.oublies || [])), false), __read((b.oublies || [])), false));
     var mv = {};
     __spreadArray(__spreadArray([], __read(a.mv), false), __read(b.mv), false).forEach(function (x) { if (!gone.has(x.h))
@@ -6360,7 +6800,8 @@ var SEASON = {
         clearTimeout(this._t);
         this._t = setTimeout(function () { return _this.sync(); }, 1200);
     },
-    sync: function () {
+    sync: function () { var me = this; return SB.sync().then(function () { return me.syncGH(); }); },
+    syncGH: function () {
         return __awaiter(this, void 0, void 0, function () {
             var local_1, merged_2, data, e_20;
             return __generator(this, function (_a) {
@@ -6830,8 +7271,14 @@ function seasonAdmin(d) {
         ns.bareme = old_1.bareme;
         if (GH.ready())
             GH.writeJSON("data/archives/".concat(slug(old_1.nom), ".json"), function () { return old_1; }, "Archive " + old_1.nom).catch(function () { });
+        ns.raz = ns.cree;
+        ns.arch = (old_1.arch || []).concat(seasonTable(old_1).length ? [{ nom: old_1.nom, fin: Date.now(), top: seasonTable(old_1).slice(0, 50).map(function (x) { return { n: x.n, pts: x.pts, rank: x.rank }; }) }] : []).slice(-10);
         store.set("qb_season", ns);
         SEASON.dirty();
+    }
+    else if (d.op === "cloud") {
+        SB.join(d.code).then(function (neuf) { toast(neuf ? "Classement en ligne créé" : "Classement en ligne activé"); }).catch(function (e) { SB.set(SB.ready() ? SB.status : "", e.message); sendAdmins(); });
+        return;
     }
     else if (d.op === "show") {
         H.view = H.view === "season" ? "" : "season";
@@ -6845,7 +7292,7 @@ function settingsHTML(s, quizzes, nb, libre) {
     return "<div class=\"sform\">\n    ".concat(libre ? "<fieldset class=\"prizes lset\"><legend>\uD83E\uDD16 Libre-service (sans animateur)</legend>\n      <div class=\"srow\">\n        <label>Joueurs pour lancer<select data-k=\"lmin\">".concat([1, 2, 3, 4, 5, 6].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === (s.lmin || 2) ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "</select></label>\n        <label>\u00C9cran de fin<select data-k=\"lend\">").concat([30, 60, 90, 120].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === (s.lend || 60) ? 'selected' : '', ">").concat(v, " s</option>"); }).join(""), "</select></label>\n      </div>\n      <div class=\"srow\">\n        <label>Questions par quiz<select data-k=\"lnq\">").concat([5, 10, 15, 20, 25, 30].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === (s.lnq || 15) ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "</select></label>\n        <label>Extraits par blind test<select data-k=\"lnb\">").concat([5, 10, 15, 20, 25, 30].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === (s.lnb || 10) ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "</select></label>\n      </div>\n      <div class=\"srow\">\n        <label>Parties<select data-k=\"lmix\">").concat([["alt", "Quiz et blind test en alternance"], ["quiz", "Quiz uniquement"], ["bt", "Blind test uniquement"], ["mix", "Quiz et blind test mélangés"], ["set", "Selon le quiz et les thèmes ci-dessous"]].map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], l = _b[1];
         return "<option value=\"".concat(v, "\" ").concat((s.lmix || "alt") === v ? 'selected' : '', ">").concat(l, "</option>");
-    }).join(""), "</select></label>\n      </div></fieldset>") : '', "\n    <label>Nom de la soir\u00E9e<input type=\"text\" data-k=\"bar\" value=\"").concat(esc(s.bar), "\" maxlength=\"24\" placeholder=\"ex. Soir\u00E9e chez L\u00E9a\"></label>\n    <label>Quiz<select data-k=\"quiz\"><option value=\"builtin\">Banque de questions (").concat(nb, "), au choix des th\u00E8mes</option>").concat(quizzes.map(function (z) { return "<option value=\"".concat(esc(z.id), "\" ").concat(s.quiz === z.id ? 'selected' : '', ">").concat(esc(z.name), " (").concat(z.n, ")</option>"); }).join(""), "</select></label>\n    <details class=\"scats\" ").concat(s.quiz === "builtin" ? '' : 'hidden', "><summary>Th\u00E8mes : <b class=\"th-sum\">").concat(esc(themeSummary(new Set(themesOf(s)))), "</b> <span class=\"muted\">(modifier)</span></summary>").concat(themePickerHTML(new Set(themesOf(s))), "</details>\n    <div class=\"srow\">\n      <label>Questions<select data-k=\"n\">").concat([5, 10, 15, 20, 25, 30, 40].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.n ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "<option value=\"0\" ").concat(s.n === 0 ? 'selected' : '', ">Toutes</option></select></label>\n      <label>Temps<select data-k=\"time\">").concat([10, 15, 20, 30, 45, 60].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.time ? 'selected' : '', ">").concat(v, " s</option>"); }).join(""), "</select></label>\n      <label>Difficult\u00E9<select data-k=\"diff\">").concat(DIFS.map(function (d) { return "<option value=\"" + d[0] + "\" " + (difOk(s.diff) === d[0] ? "selected" : "") + ">" + d[1] + "</option>"; }).join(""), "</select></label>\n      <label>Format<select data-k=\"fmt\">").concat(FMTS.map(function (d) { return "<option value=\"" + d[0] + "\" " + (fmtOk(s.fmt) === d[0] ? "selected" : "") + ">" + d[1] + "</option>"; }).join(""), "</select></label>\n      <label>Grille du bingo<select data-k=\"bgs\">").concat([3, 4, 5].map(function (v) { return "<option value=\"" + v + "\" " + (bgSize(s.bgs) === v ? "selected" : "") + ">" + v + " \u00D7 " + v + "</option>"; }).join(""), "</select></label>\n      <label>Bingo : titre donn\u00E9 apr\u00E8s l'extrait<select data-k=\"bgt\"><option value=\"1\">Oui</option><option value=\"0\" " + (s.bgt === false ? "selected" : "") + ">Non, \u00E0 l'oreille</option></select></label>\n    </div>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"teams\" ").concat(s.teams ? "checked" : "", "> \uD83D\uDC65 Jouer par \u00E9quipes <small class=\"muted\">(score = moyenne des membres)</small></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"fin\" ").concat(s.fin ? "checked" : "", "> \uD83D\uDD25 Manche finale : les 3 derni\u00E8res questions comptent double</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"calm\" ").concat(s.calm ? "checked" : "", "> R\u00E9duire les animations de l'\u00E9cran</label>\n    <p class=\"muted difnote\">Difficult\u00E9 : pour la banque de questions (pas pour vos quiz). Progressif = du plus facile au plus difficile.</p>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"calib\" ").concat(s.calib !== false ? "checked" : "", "> \uD83C\uDFAF Recaler les niveaux d'apr\u00E8s les r\u00E9ponses des joueurs</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"auto\" ").concat(s.auto ? 'checked' : '', "> Encha\u00EEnement automatique</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"sfx\" ").concat(s.sfx !== false ? 'checked' : '', "> \uD83D\uDD14 Bruitages (tic-tac, gong, tambour, applaudissements\u2026)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mus\" ").concat(s.mus !== false ? 'checked' : '', "> \uD83C\uDFB6 Musiques d'ambiance (salle d'attente, r\u00E9flexion, classement, podium)</label>\n    <label class=\"vol\">\uD83C\uDFB6 Volume des musiques <input type=\"range\" data-k=\"mvol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.mvol == null ? 60 : s.mvol, "\"><b>").concat(s.mvol == null ? 60 : s.mvol, " %</b></label>\n    <label class=\"vol\">\uD83C\uDFB5 Volume des extraits <input type=\"range\" data-k=\"vol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.vol == null ? 100 : s.vol, "\"><b>").concat(s.vol == null ? 100 : s.vol, " %</b></label>\n    <label class=\"vol\">\uD83D\uDD14 Volume des bruitages <input type=\"range\" data-k=\"svol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.svol == null ? 80 : s.svol, "\"><b>").concat(s.svol == null ? 80 : s.svol, " %</b></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mute\" ").concat(s.mute ? 'checked' : '', "> \uD83D\uDD07 Couper tout le son (extraits et bruitages)</label>\n    <label>\uD83D\uDD0A Son du blind test<select data-k=\"son\">").concat([["auto", "Automatique : écran casté s'il y en a un"], ["regie", "Ordinateur de l'animateur"], ["ecran", "Écran TV (fenêtre ou onglet casté)"]].map(function (_a) {
+    }).join(""), "</select></label>\n      </div></fieldset>") : '', "\n    <label>Nom de la soir\u00E9e<input type=\"text\" data-k=\"bar\" value=\"").concat(esc(s.bar), "\" maxlength=\"24\" placeholder=\"ex. Soir\u00E9e chez L\u00E9a\"></label>\n    <label>Quiz<select data-k=\"quiz\"><option value=\"builtin\">Banque de questions (").concat(nb, "), au choix des th\u00E8mes</option>").concat(quizzes.map(function (z) { return "<option value=\"".concat(esc(z.id), "\" ").concat(s.quiz === z.id ? 'selected' : '', ">").concat(esc(z.name), " (").concat(z.n, ")</option>"); }).join(""), "</select></label>\n    <details class=\"scats\" ").concat(s.quiz === "builtin" ? '' : 'hidden', "><summary>Th\u00E8mes : <b class=\"th-sum\">").concat(esc(themeSummary(new Set(themesOf(s)))), "</b> <span class=\"muted\">(modifier)</span></summary>").concat(themePickerHTML(new Set(themesOf(s))), "</details>\n    <div class=\"srow\">\n      <label>Questions<select data-k=\"n\">").concat([5, 10, 15, 20, 25, 30, 40].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.n ? 'selected' : '', ">").concat(v, "</option>"); }).join(""), "<option value=\"0\" ").concat(s.n === 0 ? 'selected' : '', ">Toutes</option></select></label>\n      <label>Temps<select data-k=\"time\">").concat([10, 15, 20, 30, 45, 60].map(function (v) { return "<option value=\"".concat(v, "\" ").concat(v === s.time ? 'selected' : '', ">").concat(v, " s</option>"); }).join(""), "</select></label>\n      <label>Difficult\u00E9<select data-k=\"diff\">").concat(DIFS.map(function (d) { return "<option value=\"" + d[0] + "\" " + (difOk(s.diff) === d[0] ? "selected" : "") + ">" + d[1] + "</option>"; }).join(""), "</select></label>\n      <label>Format<select data-k=\"fmt\">").concat(FMTS.map(function (d) { return "<option value=\"" + d[0] + "\" " + (fmtOk(s.fmt) === d[0] ? "selected" : "") + ">" + d[1] + "</option>"; }).join(""), "</select></label>\n      <label>Grille du bingo<select data-k=\"bgs\">").concat([3, 4, 5].map(function (v) { return "<option value=\"" + v + "\" " + (bgSize(s.bgs) === v ? "selected" : "") + ">" + v + " \u00D7 " + v + "</option>"; }).join(""), "</select></label>\n      <label>Bingo : titre donn\u00E9 apr\u00E8s l'extrait<select data-k=\"bgt\"><option value=\"1\">Oui</option><option value=\"0\" " + (s.bgt === false ? "selected" : "") + ">Non, \u00E0 l'oreille</option></select></label>\n    </div>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"teams\" ").concat(s.teams ? "checked" : "", "> \uD83D\uDC65 Jouer par \u00E9quipes <small class=\"muted\">(score = moyenne des membres)</small></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"fin\" ").concat(s.fin ? "checked" : "", "> \uD83D\uDD25 Manche finale : les 3 derni\u00E8res questions comptent double</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"vannes\" ").concat(s.vannes !== false ? "checked" : "", "> \uD83D\uDE05 Moqueries quand une seule personne se trompe</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"react\" ").concat(s.react !== false ? "checked" : "", "> \uD83D\uDC4F R\u00E9actions emoji des t\u00E9l\u00E9phones sur la TV</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"recap\" ").concat(s.recap !== false ? "checked" : "", "> \uD83D\uDCCB Bilan en fin de partie</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"calm\" ").concat(s.calm ? "checked" : "", "> R\u00E9duire les animations de l'\u00E9cran</label>\n    <p class=\"muted difnote\">Difficult\u00E9 : pour la banque de questions (pas pour vos quiz). Progressif = du plus facile au plus difficile.</p>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"calib\" ").concat(s.calib !== false ? "checked" : "", "> \uD83C\uDFAF Recaler les niveaux d'apr\u00E8s les r\u00E9ponses des joueurs</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"auto\" ").concat(s.auto ? 'checked' : '', "> Encha\u00EEnement automatique</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"sfx\" ").concat(s.sfx !== false ? 'checked' : '', "> \uD83D\uDD14 Bruitages (tic-tac, gong, tambour, applaudissements\u2026)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mus\" ").concat(s.mus !== false ? 'checked' : '', "> \uD83C\uDFB6 Musiques d'ambiance (salle d'attente, r\u00E9flexion, classement, podium)</label>\n    <label class=\"vol\">\uD83C\uDFB6 Volume des musiques <input type=\"range\" data-k=\"mvol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.mvol == null ? 60 : s.mvol, "\"><b>").concat(s.mvol == null ? 60 : s.mvol, " %</b></label>\n    <label class=\"vol\">\uD83C\uDFB5 Volume des extraits <input type=\"range\" data-k=\"vol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.vol == null ? 100 : s.vol, "\"><b>").concat(s.vol == null ? 100 : s.vol, " %</b></label>\n    <label class=\"vol\">\uD83D\uDD14 Volume des bruitages <input type=\"range\" data-k=\"svol\" min=\"0\" max=\"100\" step=\"5\" value=\"").concat(s.svol == null ? 80 : s.svol, "\"><b>").concat(s.svol == null ? 80 : s.svol, " %</b></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"mute\" ").concat(s.mute ? 'checked' : '', "> \uD83D\uDD07 Couper tout le son (extraits et bruitages)</label>\n    <label>\uD83D\uDD0A Son du blind test<select data-k=\"son\">").concat([["auto", "Automatique : écran casté s'il y en a un"], ["regie", "Ordinateur de l'animateur"], ["ecran", "Écran TV (fenêtre ou onglet casté)"]].map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], l = _b[1];
         return "<option value=\"".concat(v, "\" ").concat((s.son || "auto") === v ? 'selected' : '', ">").concat(l, "</option>");
     }).join(""), "</select></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"hideQ\" ").concat(s.hideQ ? 'checked' : '', "> Question seulement sur la TV (anti-triche)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"noyt\" ").concat(s.noyt ? 'checked' : '', "> \uD83D\uDEAB Blind test z\u00E9ro pub : jamais de YouTube (extraits Deezer / Apple Music uniquement)</label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"btTitle\" ").concat(s.btTitle ? 'checked' : '', "> \uD83C\uDFB5 Blind test : titre seulement, sans le nom de l'artiste <small class=\"muted\">(prochaine partie)</small></label>\n    <label class=\"tg\"><input type=\"checkbox\" data-k=\"season\" ").concat(s.season !== false ? 'checked' : '', "> Compter les points pour la saison</label>\n    <fieldset class=\"prizes\"><legend>\uD83C\uDF81 Lots \u00E0 gagner <span class=\"muted\">(facultatif, affich\u00E9s sur la TV)</span></legend>\n      ").concat(["🥇 1er", "🥈 2e", "🥉 3e"].map(function (l, i) { return "<label class=\"prz\"><span>".concat(l, "</span><input type=\"text\" data-k=\"prize").concat(i + 1, "\" value=\"").concat(esc(((s.prizes || [])[i]) || ""), "\" maxlength=\"60\" placeholder=\"ex. ").concat(["Choisir le film de ce soir", "Dispensé de vaisselle", "La dernière part de gâteau"][i], "\"></label>"); }).join(""), "\n    </fieldset>\n  </div>");
@@ -6918,7 +7365,7 @@ function applySetting(k, v) {
         s.n = [0, 5, 10, 15, 20, 25, 30, 40].includes(+v) ? +v : 15;
     else if (k === "time")
         s.time = [10, 15, 20, 30, 45, 60].includes(+v) ? +v : 20;
-    else if (k === "auto" || k === "hideQ" || k === "season" || k === "sfx" || k === "mute" || k === "btTitle" || k === "mus" || k === "noyt" || k === "calib" || k === "teams" || k === "fin" || k === "calm") {
+    else if (k === "auto" || k === "hideQ" || k === "season" || k === "sfx" || k === "mute" || k === "btTitle" || k === "mus" || k === "noyt" || k === "calib" || k === "teams" || k === "fin" || k === "vannes" || k === "react" || k === "recap" || k === "calm") {
         s[k] = !!v;
         if (k === "calm")
             setCalm(!!v);
@@ -6981,6 +7428,8 @@ function applySetting(k, v) {
         pushDisplay();
     if (H.libre && /^l(min|mix|nq|nb)$/.test(k))
         libreTick(true);
+    if (k === "react" || k === "recap")
+        broadcast();
 }
 function quizInfo() {
     var s = H.settings, z = curQuiz(), k = effKind();
@@ -7044,7 +7493,7 @@ function adminState() {
     var r = ranking();
     var sd = SEASON.data();
     return { t: "astate", code: H.code, phase: H.phase, view: H.view, settings: H.settings, paused: !!H.paused, snd: sndTarget(), rsfx: H.phase === "reveal" && H.qs[H.qi] ? H.qs[H.qi].sfx || "" : "", nb: bank().length, info: quizInfo(), local: H.mode === "regie", pin: H.pin, libre: !!H.libre,
-        season: { nom: sd.nom, bareme: sd.bareme, table: seasonTable(sd).slice(0, 60).map(function (x) { return ({ h: x.h, n: x.n, av: x.av, c: x.c, pts: x.pts, rank: x.rank, parties: x.parties }); }), joueurs: Object.entries(sd.joueurs).map(function (_a) {
+        season: { nom: sd.nom, bareme: sd.bareme, cloud: SB.state(), table: seasonTable(sd).slice(0, 60).map(function (x) { return ({ h: x.h, n: x.n, av: x.av, c: x.c, pts: x.pts, rank: x.rank, parties: x.parties }); }), joueurs: Object.entries(sd.joueurs).map(function (_a) {
                 var _b = __read(_a, 2), h = _b[0], j = _b[1];
                 return ({ h: h, n: j.n });
             }) },
@@ -7376,7 +7825,7 @@ function rSeason(st) {
     var s = st.season;
     if (!s)
         return "";
-    return "<section class=\"rcard\"><h3>\uD83C\uDFC6 ".concat(esc(s.nom), "</h3>\n    <div class=\"rpl\">").concat(s.table.slice(0, 5).map(function (x) { return "<div class=\"rp\" style=\"--pc:".concat(okCol(x.c), "\"><b class=\"rk2\">").concat(x.rank, "</b>").concat(avHTML({ av: x.av, col: x.c }, "sm"), "<span class=\"nm\">").concat(esc(x.n), "</span><span class=\"sc\">").concat(x.pts, " pts</span></div>"); }).join("") || '<p class="muted">Pas encore de points cette saison.</p>', "</div>\n    <div class=\"ed-actions\"><button class=\"btn ghost sm\" data-s=\"show\">").concat(st.view === "season" ? "📺 Retirer de l'écran" : "📺 Afficher à l'écran", "</button><button class=\"btn ghost sm\" data-s=\"bonus\">\u00B1 Bonus / malus</button><button class=\"btn ghost sm\" data-s=\"all\">Classement complet</button><button class=\"btn ghost sm\" data-s=\"bareme\">Bar\u00E8me</button><button class=\"btn ghost sm\" data-s=\"new\">Nouvelle saison</button></div>\n    ").concat(st.local ? "<div id=\"cloudst\" class=\"cloudst\">".concat(cloudBadge(), "</div>") : '', "</section>");
+    return "<section class=\"rcard\"><h3>\uD83C\uDFC6 ".concat(esc(s.nom), "</h3>\n    <div class=\"rpl\">").concat(s.table.slice(0, 5).map(function (x) { return "<div class=\"rp\" style=\"--pc:".concat(okCol(x.c), "\"><b class=\"rk2\">").concat(x.rank, "</b>").concat(avHTML({ av: x.av, col: x.c }, "sm"), "<span class=\"nm\">").concat(esc(x.n), "</span><span class=\"sc\">").concat(x.pts, " pts</span></div>"); }).join("") || '<p class="muted">Pas encore de points cette saison.</p>', "</div>\n    <div class=\"ed-actions\"><button class=\"btn ghost sm\" data-s=\"show\">").concat(st.view === "season" ? "📺 Retirer de l'écran" : "📺 Afficher à l'écran", "</button><button class=\"btn ghost sm\" data-s=\"bonus\">\u00B1 Bonus / malus</button><button class=\"btn ghost sm\" data-s=\"all\">Classement complet</button><button class=\"btn ghost sm\" data-s=\"bareme\">Bar\u00E8me</button><button class=\"btn ghost sm\" data-s=\"new\">Nouvelle saison</button></div>\n    ").concat(st.local ? "<div id=\"cloudst\" class=\"cloudst\">".concat(cloudBadge(), "</div>") : s.cloud ? "<div class=\"cloudst\">" + sbText(s.cloud) + (!s.cloud.on && s.cloud.msg ? " <span class=\"warn-t\">Échec : " + esc(s.cloud.msg) + "</span>" : "") + (s.cloud.on ? "" : " <button class=\"btn sm\" data-s=\"cloud\">Sauvegarder en ligne</button>") + "</div>" : '', "</section>");
 }
 function modal(html, cls) { var m = document.createElement("div"); m.className = "modal"; m.innerHTML = "<div class=\"modal-box ".concat(cls || '', "\">").concat(html, "</div>"); document.body.appendChild(m); m.onclick = function (e) { if (e.target === m)
     m.remove(); }; return m; }
@@ -7386,6 +7835,8 @@ function bindSeason(st, rs) {
         var op = b.dataset.s, s = st.season;
         if (op === "show")
             rs({ t: "season", op: "show" });
+        else if (op === "cloud")
+            openSeasonCloud(rs);
         else if (op === "bonus") {
             var present = st.players.filter(function (p) { return p.hid; }), known_1 = new Set(present.map(function (p) { return p.hid; }));
             var opts = present.map(function (p) { return "<option value=\"".concat(esc(p.hid), "\">").concat(esc(p.name), " (pr\u00E9sent)</option>"); }).join("") + s.joueurs.filter(function (j) { return !known_1.has(j.h); }).sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (j) { return "<option value=\"".concat(esc(j.h), "\">").concat(esc(j.n), "</option>"); }).join("");
@@ -7480,6 +7931,20 @@ function seasonPage(fromGame) {
                     }
                     _a.label = 3;
                 case 3:
+                    if (!table && !(typeof P !== "undefined" && P.conn && P.conn.open)) {
+                        if (SB.ready())
+                            SB.sync().then(function (ok) { if (ok && SB.pg !== SB.at && $("#rf")) {
+                                SB.pg = SB.at;
+                                seasonPage(fromGame);
+                            } });
+                        var ls = store.get("qb_season", null);
+                        if (ls && ls.mv && ls.mv.length) {
+                            table = seasonTable(ls);
+                            nom = ls.nom;
+                            at = SB.at || ls.maj || Date.now();
+                            hist = hid ? ls.mv.filter(function (x) { return x.h === hid; }).slice(-40).reverse() : [];
+                        }
+                    }
                     if (!!table) return [3 /*break*/, 7];
                     _a.label = 4;
                 case 4:
@@ -7896,6 +8361,8 @@ function renderPlayer() {
             rs1.querySelector("h2").textContent = s.gain >= 1200 * (s.x2 ? 2 : 1) ? "🎯 Dans le mille !" : ok ? "✓ Bien estimé !" : "Trop loin…";
             rs1.insertAdjacentHTML("beforeend", "<div class=\"corr\">Ta réponse : <b>" + esc(fmtN(s.val)) + "</b>" + (ok ? " · exact : <b>" + esc(s.correctText) + "</b>" : s.gain ? " · +" + s.gain + " pts" : "") + "</div>");
         }
+        if (s.roast)
+            rs1.insertAdjacentHTML("afterend", "<div class=\"proast" + (s.roast.me ? " me" : "") + "\">" + (s.roast.me ? "<small>Une seule erreur… la tienne !</small>" : "") + roastHTML(s.roast) + "</div>");
         if (s.team)
             pc.insertAdjacentHTML("beforeend", "<p>👥 Équipe <b>" + esc(s.team) + "</b> : " + s.tscore + " pts</p>");
         if (s.flag && P.flq !== s.qi + "|" + s.total) {
@@ -7906,11 +8373,14 @@ function renderPlayer() {
     else if (s.phase === "end") {
         setTimeout(function () { var c = app.querySelector(".ph-center"); if (s.team && c)
             c.insertAdjacentHTML("beforeend", "<p>👥 Équipe <b>" + esc(s.team) + "</b> : " + s.tscore + " pts</p>"); });
+        setTimeout(function () { var c = app.querySelector(".ph-center"); if (!c || !s.recap)
+            return; c.insertAdjacentHTML("beforeend", "<div class=\"prec\"><h3>\uD83D\uDCCB Le bilan</h3>" + (s.mok && s.mok[1] ? "<p>Tes bonnes réponses : <b>" + s.mok[0] + " sur " + s.mok[1] + "</b></p>" : "") + s.recap.map(recapCard).join("") + "</div>"); });
         setTimeout(function () { var b = $("#ssn"); if (b)
             b.onclick = function () { return seasonPage(true); }; });
         var medal = ["🥇", "🥈", "🥉"][s.rank - 1] || "🎉";
         app.innerHTML = "<div class=\"ph\">".concat(topBar(), "<div class=\"ph-center\">\n      <div class=\"big-emoji\">").concat(medal, "</div>").concat(avHTML(s, "big"), "\n      <h2>").concat(s.rank === 1 ? 'Champion·ne !' : "".concat(s.rank, "<sup>e</sup> place"), "</h2>\n      <div class=\"stat\"><div><b>").concat(s.score, "</b><span>points</span></div><div><b>").concat(s.rank, "/").concat(s.players, "</b><span>classement</span></div></div>\n      ").concat(s.prize ? "<div class=\"pwin\">\uD83C\uDF81 Tu remportes : <b>".concat(esc(s.prize), "</b><span>Bien jou\u00E9 !</span></div>") : '', "\n      ").concat(s.season && s.season.delta != null ? "<div class=\"sres\"><b>".concat(fmtPts(s.season.delta), " pts</b> de saison<span>").concat(s.season.rank, "<sup>").concat(s.season.rank === 1 ? 'er' : 'e', "</sup> au classement \u00B7 ").concat(s.season.pts, " pts</span></div>") : '', "\n      <button class=\"btn ghost\" id=\"ssn\">\uD83C\uDFC6 Classement de la saison</button>\n      <p>Merci d'avoir jou\u00E9 ! Reste connect\u00E9 pour la prochaine partie.</p>\n    </div></div>");
     }
+    rxBar(s);
 }
 /* côté régie / animateur : un clic sur le logo ramène à l'accueil */
 var ADMIN_SIDE = !ROOM && !QS.has("ecran") && !QS.has("tv");

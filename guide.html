@@ -219,7 +219,9 @@ main>*{min-width:0}section{min-width:0}
       <li>🏅 <b>Podium en direct</b> : pendant les questions, réponses et classements (quiz et blind test), le haut de la TV affiche au centre les 3 premiers de la partie avec 🥇🥈🥉 (dès qu'ils ont des points).</li>
       <li><span class="ui">Question suivante ▶</span>. Le <b>classement s'affiche tout seul toutes les 5 questions</b> (bouton <span class="ui">Classement ▶</span> à ces moments-là). À la dernière question : la TV alterne en boucle le <b>podium</b> (15 s) et le <b>classement de la saison</b> (15 s, joueurs du soir signalés), jusqu'à <span class="ui">Nouvelle partie</span>.</li>
       <li>📱 Côté joueurs : dès qu'ils rejoignent, le téléphone passe <b>en plein écran, en portrait</b> (plus de barre d'adresse). Sur iPhone, Safari ne le permet pas : la barre reste visible, sauf avec l'appli ajoutée à l'écran d'accueil. Dans la salle d'attente, le <b>logo TuL’asOuPas</b> s'affiche en haut à droite de l'écran joueur.</li>
-      <li>😅 Quand <b>un seul joueur</b> s'est trompé et que tous les autres ont trouvé, l'écran TV affiche son nom avec une petite vanne gentille pendant quelques secondes.</li>
+      <li>👏 <b>Réactions</b> : entre deux questions, chacun envoie un emoji depuis son téléphone ; il monte sur les bords de l'écran TV avec le nom du joueur. À couper dans ⚙️ Réglages.</li>
+      <li>📋 <b>Bilan de fin de partie</b>, juste après le podium et sur les téléphones : le plus rapide, la plus belle série, le plus moqué, la question la plus ratée.</li>
+      <li>😅 <b>Moqueries</b> : quand <b>une seule personne</b> se trompe, l'écran TV et les téléphones affichent une petite moquerie à son nom (plus de 80 phrases, selon le thème, la vitesse, la place au classement…). À couper dans ⚙️ Réglages si besoin.</li>
       <li>En fin de partie, dans la régie : <span class="ui">⏱️ Temps de réponse de toute la partie</span> = tableau joueur par joueur, question par question.</li>
       <li>📱 Pendant toute la partie, un <b>petit QR code</b> reste affiché en bas à droite de la TV avec le code de la partie : un joueur qui a perdu la connexion (téléphone verrouillé, batterie, page fermée) le scanne et revient avec ses points.</li>
     </ol>
@@ -244,8 +246,8 @@ main>*{min-width:0}section{min-width:0}
       <li>Conseil : temps de réponse d'au moins 20 s.</li></ul></div>
     <p class="tip">Réglages utiles (⚙️) : nombre de questions, temps (10 à 60 s), enchaînement automatique (activé d'office), « Question seulement sur la TV (anti-triche) », compter ou non les points de saison.</p>
     <div class="card"><h3>🎚️ Niveaux de difficulté</h3><ul>
-      <li>⚙️ Réglages (ou télécommande) → <b>Difficulté</b> : <b>Mélangé</b> (par défaut), <b>Facile</b>, <b>Moyen</b>, <b>Difficile</b> ou <b>Progressif</b> (du plus facile au plus difficile). Aussi dans <span class="ui">🎛️ Personnaliser</span> sur le projecteur, et dans <span class="ui">⚡ Quiz express</span>.</li>
-      <li>La banque compte 4 608 questions et extraits faciles, 3 014 moyens et 1 069 difficiles. S'il n'y a plus assez de questions jamais posées au niveau choisi dans vos thèmes, la partie est complétée avec le niveau le plus proche.</li>
+      <li>⚙️ Réglages (ou télécommande) → <b>Difficulté</b> : <b>Équilibré</b> (par défaut : 35 % de faciles, 40 % de moyennes, 25 % de difficiles), <b>Facile</b>, <b>Moyen</b>, <b>Difficile</b> ou <b>Progressif</b> (du plus facile au plus difficile). Aussi dans <span class="ui">🎛️ Personnaliser</span> sur le projecteur, et dans <span class="ui">⚡ Quiz express</span>.</li>
+      <li>La banque compte 4 877 questions et extraits faciles, 3 699 moyens et 1 572 difficiles. S'il n'y a plus assez de questions jamais posées au niveau choisi dans vos thèmes, la partie est complétée avec le niveau le plus proche.</li>
       <li>La TV affiche le niveau à côté du numéro de la question. Les points ne changent pas.</li>
       <li>Sans effet sur vos propres quiz.</li>
       <li>Les niveaux de départ sont une estimation. <b>🎯 Recaler les niveaux</b> (activé) les corrige tout seul : à partir de 8 réponses reçues sur une question, son niveau suit le taux de bonnes réponses. Avec la ☁️ sauvegarde en ligne connectée, les appareils (PC, projecteur) mettent leurs résultats en commun dans <code>data/niveaux.json</code> : au lancement d'une partie, puis en fin de partie (toutes les 10 min au plus). Un appareil sans sauvegarde connectée profite des résultats des autres, mais n'envoie pas les siens.</li>
@@ -285,7 +287,7 @@ main>*{min-width:0}section{min-width:0}
       <tr><td>📥 Importer un fichier</td><td>Modèle Excel (CSV point-virgule) ou fichier OpenQuizzDB (JSON).</td></tr>
       <tr><td>🎵 Blind test</td><td>Dans une question, collez un <b>lien YouTube</b> (« Extrait YouTube »), réglez le début (ex. 1:05) ; la durée jouée suit le temps de réponse de la partie. 🎵 <b>Le plus rapide pour un blind test</b> : Mes quiz → <span class="ui">🎵 Blind test YouTube</span> (ou, dans un quiz, <span class="ui">🎵 Ajouter une musique</span>) : collez le lien YouTube, l'appli reconnaît le titre, choisissez la question (titre, film, série, dessin animé, jeu vidéo, artiste) et laissez les mauvaises réponses vides : elles sont choisies automatiquement. 🖼️ <b>Image</b> (tableau, photo) : collez le lien de l'image ou de la page « Fichier: » sur Wikipédia ; elle s'affiche en grand sur la TV (Excel : lien en 9e colonne). Thème intégré <b>Tableaux célèbres</b> : « Quel est ce tableau ? » / « Qui l'a peint ? ». Excel : lien en 7e colonne, début en 8e.</td></tr>
     </table>
-    <p>Ensuite : <b>▶ Jouer ce quiz</b> sur la carte du quiz, ou choisissez-le dans ⚙️ Réglages → Quiz. La banque compte <b>9 786 questions et extraits</b> : 23 catégories avec sous-catégories, et 6 <b>Soirées décennies</b> (Années 70 à 2020).</p>
+    <p>Ensuite : <b>▶ Jouer ce quiz</b> sur la carte du quiz, ou choisissez-le dans ⚙️ Réglages → Quiz. La banque compte <b>10 148 questions et extraits</b> : 23 catégories avec sous-catégories, et 6 <b>Soirées décennies</b> (Années 70 à 2020).</p>
     <p class="tip">Les quiz sont sauvegardés en ligne et se retrouvent sur tous les appareils une fois le jeton GitHub connecté (voir « Responsable »).</p>
   </section>
 
@@ -298,6 +300,7 @@ main>*{min-width:0}section{min-width:0}
       <li><span class="ui">📺 Afficher à l'écran</span> : le classement de la saison passe sur la TV.</li>
       <li>Pendant la préparation de la partie (salle d'attente), la TV affiche aussi automatiquement le <b>top 8 de la saison</b> ; les joueurs déjà connectés ce soir ont un badge « ce soir ».</li>
       <li><span class="ui">Barème</span> : modifier les points ci-dessus. <span class="ui">Nouvelle saison</span> : tout repart à 0, l'ancienne est archivée.</li>
+      <li><b>☁️ Classement en ligne</b> : dans la régie, carte de la saison, <span class="ui">Sauvegarder en ligne</span>. La toute première fois, copier le code SQL proposé et le coller dans Supabase (SQL Editor → New query → Run). Ensuite, choisir un code de groupe et saisir le même sur chaque appareil qui anime. Les points de tous les appareils s'additionnent.</li>
       <li>Joueur qui change de téléphone : il retrouve ses points avec son <b>code joueur</b> (page « Classement de la saison » → « J'ai déjà un code joueur »).</li>
     </ul>
   </section>
