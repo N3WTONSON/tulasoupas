@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Mode d'emploi staff · TuL’asOuPas</title>
+<title>Mode d'emploi · TuL’asOuPas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bungee&family=Orbitron:wght@600;800;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbead3;--bg2:#fff8ee;--card:rgba(29,23,20,.05);--line:rgba(29,23,20,.16);--text:#1d1714;--muted:#6d5a4b;
@@ -96,6 +96,8 @@ ol.steps>li::before{background:var(--violet)!important;color:#fff!important;box-
 th{color:#22d3ee!important}
 .pts b{font-family:"Orbitron",sans-serif!important;color:#22d3ee!important}
 code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 5px}
+main>*{min-width:0}section{min-width:0}
+@media (max-width:640px){ main,section{max-width:100%} nav{max-width:100%} code,.ui{white-space:normal;overflow-wrap:anywhere} table,tbody,tr,td,th{display:block;width:auto!important} tr:first-child th{display:none} td{border:0;padding:4px 0} td:first-child{width:auto} tr{border-bottom:1px solid var(--line);padding:8px 0} }
 </style>
 </head>
 <body>
@@ -107,40 +109,40 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       <a class="btn" href="./">← Retour au jeu</a>
     </div>
   </div>
-  <h1>Mode d'emploi <em>staff</em></h1>
-  <p class="lead">Tout ce qu'il faut pour animer une soirée quiz et blind test. L'écran TV montre les questions, les clients répondent sur leur téléphone, vous animez au micro.</p>
+  <h1>Mode <em>d'emploi</em></h1>
+  <p class="lead">Tout ce qu'il faut pour animer une soirée quiz et blind test. L'écran TV montre les questions, les joueurs répondent sur leur téléphone, vous animez au micro.</p>
 
   <nav aria-label="Sommaire">
-    <a href="#bref">En bref</a><a href="#avant">Avant</a><a href="#lancer">Lancer</a><a href="#pendant">Pendant</a><a href="#quiz">Préparer un quiz</a><a href="#saison">Saison</a><a href="#evin">Loi Évin</a><a href="#depannage">Dépannage</a><a href="#resp">Responsable</a>
+    <a href="#bref">En bref</a><a href="#avant">Avant</a><a href="#lancer">Lancer</a><a href="#pendant">Pendant</a><a href="#quiz">Préparer un quiz</a><a href="#saison">Saison</a><a href="#depannage">Dépannage</a><a href="#resp">Responsable</a>
   </nav>
 
   <section id="bref">
     <h2><span class="n">1</span>En bref</h2>
     <div class="flow">
       <div style="--c:var(--wine)"><b>Lancer</b><span>Accueil → <span class="ui">Lancer la partie (animateur)</span></span></div>
-      <div style="--c:var(--gold)"><b>Accueillir</b><span>Les clients scannent le QR code de la TV</span></div>
+      <div style="--c:var(--gold)"><b>Accueillir</b><span>Les joueurs scannent le QR code de la TV</span></div>
       <div style="--c:var(--teal)"><b>Jouer</b><span><span class="ui">Lancer la partie ▶</span> puis <kbd>Espace</kbd> à chaque étape</span></div>
       <div style="--c:var(--cream)"><b>Podium</b><span>Les points de saison sont comptés tout seuls</span></div>
     </div>
-    <p>Aucun client n'a d'application à installer ni de compte à créer. Ils choisissent un nom, un avatar et une couleur, et acceptent les conditions d'utilisation.</p>
+    <p>Aucun joueur n'a d'application à installer ni de compte à créer. Ils choisissent un nom, un avatar et une couleur, .</p>
   </section>
 
   <section id="avant">
     <div class="row"><h2><span class="n">2</span>Avant la soirée</h2><button class="btn ghost no-print" id="reset" type="button">Tout décocher</button></div>
     <ul class="check" id="checklist">
-      <li><label><input type="checkbox"><span>Ordinateur du bar branché à la TV ou au vidéoprojecteur en <b>écran étendu</b> (Windows <kbd>⊞</kbd> + <kbd>P</kbd> → Étendre).</span></label></li>
+      <li><label><input type="checkbox"><span>Ordinateur branché à la TV ou au vidéoprojecteur en <b>écran étendu</b> (Windows <kbd>⊞</kbd> + <kbd>P</kbd> → Étendre).</span></label></li>
       <li><label><input type="checkbox"><span>Le site est ouvert sur l'ordinateur (adresse <b>https://n3wtonson.github.io/tulasoupas/</b>, pas un fichier local).</span></label></li>
-      <li><label><input type="checkbox"><span>Wi-Fi du bar en marche ; le code Wi-Fi est affiché pour les clients.</span></label></li>
+      <li><label><input type="checkbox"><span>Wi-Fi en marche ; le code Wi-Fi est affiché pour les invités.</span></label></li>
       <li><label><input type="checkbox"><span>Quiz choisi : banque de questions, Quiz express ou quiz préparé (voir « Préparer un quiz »).</span></label></li>
       <li><label><input type="checkbox"><span>Micro prêt : c'est l'animateur qui lit les questions, l'appli n'a pas de voix.</span></label></li>
-      <li><label><input type="checkbox"><span>Lots annoncés : <b>jamais de boisson alcoolisée</b> (voir « Loi Évin »).</span></label></li>
+      <li><label><input type="checkbox"><span>Lots annoncés : à vous de choisir (le film du soir, la dernière part de gâteau…).</span></label></li>
       <li><label><input type="checkbox"><span>Optionnel : votre téléphone en <b>télécommande</b> pour animer depuis la salle.</span></label></li>
     </ul>
   </section>
 
   <section id="lancer">
     <h2><span class="n">3</span>Lancer la partie</h2>
-    <p class="tip">👥 <b>Staff</b> : identifiez-vous avec le nom <b>« Staff »</b> (accueil → 👤 Identifiez-vous ; tout le staff utilise ce nom) : parties du bar et classement de la saison retrouvés sur n'importe quel appareil. <b>Sauvegarde automatique</b> : le responsable crée une fois un <b>code staff</b> (accueil → 🛠️ Créer / modifier mes quiz → ☁️ Réglages de la sauvegarde → « Activer pour le staff ») ; sur chaque nouvel appareil, cliquez « ☁️ Activer la sauvegarde automatique » sur l'accueil et tapez ce code, une seule fois.</p>
+    <p class="tip">👥 <b>Plusieurs appareils</b> : identifiez-vous partout avec le même nom, par exemple <b>« Amis »</b> (accueil → 👤 Identifiez-vous), pour retrouver parties et classement. <b>Sauvegarde automatique</b> : créez une fois un <b>code de groupe</b> (accueil → 🛠️ Créer / modifier mes quiz → ☁️ Réglages de la sauvegarde) ; sur chaque nouvel appareil, tapez ce code une seule fois.</p>
     <p>🏠 Accueil : <span class="ui">📺 Lancer la partie</span>, juste dessous <span class="ui">🛠️ Créer / modifier mes quiz</span>, puis <span class="ui">🏆 Classement de la saison</span>. <span class="ui">🤖 Libre-service</span> lance une partie qui tourne toute seule, sans animateur (voir C ci-dessous). Le menu <span class="ui">☰ Plus d'options</span> contient le mode écran unique (tablette), Mes parties et la télécommande animateur.</p>
     <p>👤 <b>Identifiez-vous</b> sur l'accueil avec votre prénom d'animateur. Sur n'importe quel appareil, <span class="ui">📂 Mes parties</span> avec le même nom affiche vos parties (en cours ou terminées, avec le podium) et permet de <b>reprendre</b> une partie en cours sur un autre appareil. Nécessite la sauvegarde en ligne (jeton GitHub) sur l'appareil qui lance les parties.</p>
     <div class="two">
@@ -149,7 +151,7 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
         <ol class="steps">
           <li>Accueil → <span class="ui">📺 Lancer la partie (animateur)</span>. L'ordinateur affiche la <b>régie</b> et une 2e fenêtre « écran TV » s'ouvre.</li>
           <li>Glissez la fenêtre TV sur le vidéoprojecteur, cliquez dedans : elle passe en plein écran. Fenêtre bloquée ? Autorisez les pop-up, puis <span class="ui">📺 Ouvrir l'écran TV</span>.</li>
-          <li>Les clients scannent le QR code (ou tapent le code à 4 lettres sur le site).</li>
+          <li>Les joueurs scannent le QR code (ou tapent le code à 4 lettres sur le site).</li>
         </ol>
       </div>
       <div class="card">
@@ -163,30 +165,39 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       </div>
     </div>
     <div class="card">
+      <h3>📱 Depuis un téléphone vers la TV</h3>
+      <p>Sur le téléphone : Accueil → <span class="ui">📺 Lancer la partie (animateur)</span>, puis au choix :</p>
+      <ol class="steps">
+        <li><b>Navigateur de la TV</b> (le plus stable) : sur la TV, ouvrez Internet et tapez <code>n3wtonson.github.io/tulasoupas/?tv</code> (à mettre en favori), puis les <b>4 lettres</b> affichées sur le téléphone, avec les flèches et OK. Le téléphone reste la régie, le son sort de la TV.</li>
+        <li><b>Recopie d'écran</b> : la TV montre l'image du téléphone. Android : réglages rapides → Smart View / Caster / Diffuser, ou appli Google Home → la TV → Caster mon écran. iPhone : Centre de contrôle → Recopie de l'écran (TV compatible AirPlay ou Apple TV). Tournez le téléphone à l'horizontale. Pour animer, prenez la télécommande sur un <b>autre</b> téléphone, ou choisissez le libre-service.</li>
+      </ol>
+      <p class="tip">Le téléphone fait tourner la partie : gardez-le <b>branché, allumé, sur la page du jeu</b>. S'il se met en veille, la TV affiche « Connexion perdue avec l'animateur » et se relie toute seule à son réveil. Le bouton « Caster sur un Chromecast » n'existe que sur ordinateur.</p>
+    </div>
+    <div class="card">
       <h3>C · Libre-service : sans animateur 🤖</h3>
       <ol class="steps">
         <li>Sur l'ordinateur, la tablette ou la Smart TV branché(e) à l'écran : Accueil → <span class="ui">🤖 Libre-service (sans animateur)</span>. Astuce : mettez en favori l'adresse du site suivie de <b>?libre</b> (ex. <code>https://n3wtonson.github.io/tulasoupas/?libre</code>) : la TV démarre directement en libre-service et <b>reprend la partie en cours</b> après un redémarrage.</li>
         <li>Appuyez <b>une fois</b> sur OK (ou cliquez) dans la page : sans ce geste, le navigateur bloque le son du blind test. Si le bouton « 🔊 autoriser le son » s'affiche, il est déjà sélectionné : OK suffit.</li>
-        <li>Les clients scannent le QR code et appuient sur <b>✋ Je suis prêt</b> sur leur téléphone. La TV affiche « Joueurs prêts : 2 / 3 ». <b>Quand tous les joueurs connectés sont prêts</b> (2 joueurs minimum par défaut), la partie démarre 5 s plus tard. Un joueur peut annuler son « prêt » tant que la partie n'a pas commencé. <b>Joueur inactif</b> : dès qu'un joueur est prêt, ceux qui ne le sont pas ont <b>1 min</b> pour appuyer (avertissement ⏳ sur leur téléphone, qui vibre, et sur la TV). Passé ce délai, ils sont <b>retirés</b> de la salle d'attente et la partie peut partir ; ils peuvent revenir d'un appui sur « Rejoindre la partie ».</li>
+        <li>Les joueurs scannent le QR code et appuient sur <b>✋ Je suis prêt</b> sur leur téléphone. La TV affiche « Joueurs prêts : 2 / 3 ». <b>Quand tous les joueurs connectés sont prêts</b> (2 joueurs minimum par défaut), la partie démarre 5 s plus tard. Un joueur peut annuler son « prêt » tant que la partie n'a pas commencé. <b>Joueur inactif</b> : dès qu'un joueur est prêt, ceux qui ne le sont pas ont <b>1 min</b> pour appuyer (avertissement ⏳ sur leur téléphone, qui vibre, et sur la TV). Passé ce délai, ils sont <b>retirés</b> de la salle d'attente et la partie peut partir ; ils peuvent revenir d'un appui sur « Rejoindre la partie ».</li>
         <li>Les questions s'enchaînent toutes seules. À la fin : podium et classement de la saison, puis <b>retour automatique</b> en salle d'attente : chacun réappuie sur ✋ Je suis prêt pour la partie suivante.</li>
         <li>Par défaut, les parties <b>alternent quiz et blind test</b> (toutes catégories, questions jamais vues en priorité). Plus aucun joueur connecté pendant 1 min : retour en salle d'attente.</li>
       </ol>
-      <p class="tip">Réglages ⚙️ (ou télécommande) → rubrique <b>🤖 Libre-service</b> : nombre de joueurs minimum, <b>questions par quiz</b> (15 par défaut), <b>extraits par blind test</b> (10 par défaut), type de parties (alternance, quiz, blind test ou votre quiz), durée de l'écran de fin. Le staff peut toujours lancer, mettre en pause ou arrêter depuis la télécommande.</p>
+      <p class="tip">Réglages ⚙️ (ou télécommande) → rubrique <b>🤖 Libre-service</b> : nombre de joueurs minimum, <b>questions par quiz</b> (15 par défaut), <b>extraits par blind test</b> (10 par défaut), type de parties (alternance, quiz, blind test ou votre quiz), durée de l'écran de fin. L'animateur peut toujours lancer, mettre en pause ou arrêter depuis la télécommande.</p>
     </div>
     <div class="card">
       <h3>D · Vidéoprojecteur Xiaomi (appli Android) 📽️</h3>
       <ol class="steps">
-        <li>Installez une fois l'appli <b>TuL’asOuPas</b> (fichier <code>tulasoupas-tv.apk</code>, voir ci-dessous).</li>
+        <li>Installez une fois l'appli <b>TuL’asOuPas</b> (fichier <code>tulasoupas-tv-1.1.apk</code>, voir ci-dessous).</li>
         <li>Allumez le projecteur, ouvrez l'appli : l'écran <b>« À quoi on joue ? »</b> s'affiche. Choisissez <b>Quiz</b>, <b>Blind test</b> ou <b>Les deux</b> (questions et musiques mélangées dans la même partie) avec les flèches, puis <b>OK</b>.</li>
         <li>Puis : <b>⚡ Partie rapide</b> (thèmes au hasard, 15 questions ou 10 extraits, 20 s) ou <b>🎛️ Personnaliser</b> : cochez les thèmes (le nombre de questions disponibles s'affiche), choisissez le nombre de questions (5 à 30) et le temps de réponse (10 à 60 s), puis <b>Ouvrir la salle d'attente</b>. Vos choix sont gardés pour la fois suivante.</li>
         <li>La salle d'attente apparaît avec le <b>QR code</b> : la partie se lance en libre-service quand tous les joueurs ont appuyé sur ✋ Je suis prêt. Le son marche directement, sans clic.</li>
-        <li><b>Retour</b> sur la télécommande : ferme les réglages, revient au choix du jeu ; pendant une partie, appuyer <b>deux fois</b> (la partie est sauvegardée et peut être reprise). Sur l'écran de choix, Retour quitte l'appli.</li>
+        <li><b>Retour</b> sur la télécommande : ferme les réglages, revient au choix du jeu ; pendant une partie, appuyer <b>deux fois</b> (la partie est sauvegardée : bouton <span class="ui">♻️ Reprendre la partie en cours</span> sur l'écran de choix). Sur l'écran de choix, Retour quitte l'appli.</li>
       </ol>
-      <p class="tip"><b>Installer l'APK</b> : copiez <code>tulasoupas-tv.apk</code> sur une clé USB, branchez-la au projecteur, ouvrez-la avec le gestionnaire de fichiers et acceptez l'installation (autoriser les « sources inconnues » si le projecteur le demande). Version <b>1.1</b> : si l'écran plante (projecteur à court de mémoire), l'appli se relance seule et la partie reprend là où elle était ; installez-la par-dessus la 1.0, sans désinstaller. L'appli ouvre le site en ligne : une mise à jour sur GitHub Pages arrive sur le projecteur sans réinstaller. Sans projecteur : <code>https://n3wtonson.github.io/tulasoupas/?projo</code> dans n'importe quel navigateur affiche le même écran.</p>
+      <p class="tip"><b>Installer l'APK</b> : copiez <code>tulasoupas-tv-1.1.apk</code> sur une clé USB, branchez-la au projecteur, ouvrez-la avec le gestionnaire de fichiers et acceptez l'installation (autoriser les « sources inconnues » si le projecteur le demande). Version <b>1.1</b> : si l'écran plante (projecteur à court de mémoire), l'appli se relance seule et la partie reprend là où elle était ; installez-la par-dessus la 1.0, sans désinstaller. L'appli ouvre le site en ligne : une mise à jour sur GitHub Pages arrive sur le projecteur sans réinstaller. Sans projecteur : <code>https://n3wtonson.github.io/tulasoupas/?projo</code> dans n'importe quel navigateur affiche le même écran.</p>
     </div>
     <div class="card">
       <h3>📺 Télécommande de la TV</h3>
-      <p>Sur une Smart TV (ou un ordinateur sans souris), les <b>flèches</b> passent <b>de bouton en bouton</b> (le bouton choisi est entouré d'orange), <b>OK</b> clique, <b>Retour</b> ferme la fenêtre de réglages. Sur une liste de choix (nombre de questions, joueurs…), <b>◀ ▶</b> changent la valeur. Les réglages ⚙️ sont en haut à droite de l'écran.</p>
+      <p>Sur une Smart TV (ou un ordinateur sans souris), les <b>flèches</b> passent <b>de bouton en bouton</b> (le bouton choisi est entouré de bleu), <b>OK</b> clique, <b>Retour</b> ferme la fenêtre de réglages. Sur une liste de choix (nombre de questions, joueurs…), <b>◀ ▶</b> changent la valeur. Les réglages ⚙️ sont en haut à droite de l'écran.</p>
     </div>
     <div class="card">
       <h3>Télécommande sur votre téléphone</h3>
@@ -199,7 +210,7 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
     <p>📡 <b>Caster l'écran</b> : bouton <span class="ui">📡 Caster</span> dans la régie (ou ⚙️ sur la tablette). Chromecast : choisissez la TV dans la liste (Chrome, même Wi-Fi). Smart TV, autre tablette ou 2e ordinateur : ouvrez l'adresse affichée (…/?tv=CODE) ou scannez le QR code. Au lancement de la partie, l'appli demande où afficher l'écran (2e écran branché, cast, ou plus tard). 🔊 Quand un écran casté est relié, <b>le son du blind test sort de la TV</b> et la régie devient muette (réglage ⚙️ « Son du blind test » pour changer). 📽️ Vidéoprojecteur introuvable dans la liste ? Le bouton Caster ne voit que les Chromecast : pour un projecteur Miracast, sur Windows faites ⊞+K (connexion), ⊞+P → Étendre, puis 📺 Ouvrir l'écran TV ; pour AirPlay, Recopie de l'écran ; sinon câble HDMI.</p>
     <ol class="steps">
       <li>Quand tout le monde est inscrit : <span class="ui">Lancer la partie ▶</span>.</li>
-      <li>Lisez la question au micro. Les clients voient la question sur la TV et répondent sur leur téléphone (4 couleurs et formes).</li>
+      <li>Lisez la question au micro. Les joueurs voient la question sur la TV et répondent sur leur téléphone (4 couleurs et formes).</li>
       <li>À la fin du chrono (ou plus tôt) : <span class="ui">Dévoiler ▶</span>. Lisez la bonne réponse et l'anecdote 💡 s'il y en a une. La régie affiche le <b>temps de réponse de chaque joueur</b> (⚡ = le plus rapide, ✓/✗ et points gagnés).</li>
       <li>⏭ Les questions <b>défilent toutes seules</b> : 5 secondes après chaque réponse dévoilée, la suivante arrive. Besoin de parler au micro ? <span class="ui">⏸ Pause</span> (régie, télécommande, ou touche P) arrête le défilement ; <span class="ui">▶ Reprendre le défilement</span> repart. Les boutons restent utilisables pour avancer à la main.</li>
       <li>🎶 <b>Musiques d'ambiance</b> : musique en boucle dans la salle d'attente, jingle au lancement de la partie, musique de réflexion discrète pendant les questions de quiz (jamais pendant un extrait de blind test), musique du classement et musique de victoire au podium. Elles sortent au même endroit que le son du blind test. ⚙️ Réglages : case « Musiques d'ambiance » et curseur « Volume des musiques » ; « Couper tout le son » les coupe aussi. Fichiers dans le dossier <code>sons/</code> (musique-salle, jingle-depart, musique-reflexion, musique-classement, musique-podium).</li>
@@ -208,9 +219,13 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       <li>🏅 <b>Podium en direct</b> : pendant les questions, réponses et classements (quiz et blind test), le haut de la TV affiche au centre les 3 premiers de la partie avec 🥇🥈🥉 (dès qu'ils ont des points).</li>
       <li><span class="ui">Question suivante ▶</span>. Le <b>classement s'affiche tout seul toutes les 5 questions</b> (bouton <span class="ui">Classement ▶</span> à ces moments-là). À la dernière question : la TV alterne en boucle le <b>podium</b> (15 s) et le <b>classement de la saison</b> (15 s, joueurs du soir signalés), jusqu'à <span class="ui">Nouvelle partie</span>.</li>
       <li>📱 Côté joueurs : dès qu'ils rejoignent, le téléphone passe <b>en plein écran, en portrait</b> (plus de barre d'adresse). Sur iPhone, Safari ne le permet pas : la barre reste visible, sauf avec l'appli ajoutée à l'écran d'accueil. Dans la salle d'attente, le <b>logo TuL’asOuPas</b> s'affiche en haut à droite de l'écran joueur.</li>
-      <li>😅 Quand <b>un seul joueur</b> s'est trompé et que tous les autres ont trouvé, l'écran TV affiche son nom avec une petite vanne gentille pendant quelques secondes.</li>
+      <li>👏 <b>Réactions</b> : entre deux questions, chacun envoie un emoji depuis son téléphone ; il monte sur les bords de l'écran TV avec le nom du joueur. À couper dans ⚙️ Réglages.</li>
+      <li>📋 <b>Bilan de fin de partie</b>, juste après le podium et sur les téléphones : le plus rapide, la plus belle série, le plus moqué, la question la plus ratée.</li>
+      <li>😅 <b>Moqueries</b> : quand <b>une seule personne</b> se trompe, l'écran TV et les téléphones affichent une petite moquerie à son nom (plus de 80 phrases, selon le thème, la vitesse, la place au classement…). À couper dans ⚙️ Réglages si besoin.</li>
+      <li>🏆 <b>Bravos</b> : quand <b>une seule personne</b> trouve la bonne réponse, un message doré la félicite sur la TV et les téléphones, avec des acclamations. Même réglage que les moqueries. À un contre un, moquerie et bravo passent à tour de rôle.</li>
+      <li>⚡ <b>Les plus rapides</b> : quand la réponse s'affiche, la TV montre les 5 joueurs les plus rapides avec leur temps (✓ juste, ✗ faux). Chaque téléphone montre les 3 premiers et ta propre place.</li>
       <li>En fin de partie, dans la régie : <span class="ui">⏱️ Temps de réponse de toute la partie</span> = tableau joueur par joueur, question par question.</li>
-      <li>📱 Pendant toute la partie, un <b>petit QR code</b> reste affiché en bas à droite de la TV avec le code de la partie : un client qui a perdu la connexion (téléphone verrouillé, batterie, page fermée) le scanne et revient avec ses points.</li>
+      <li>📱 Pendant toute la partie, un <b>petit QR code</b> reste affiché en bas à droite de la TV avec le code de la partie : un joueur qui a perdu la connexion (téléphone verrouillé, batterie, page fermée) le scanne et revient avec ses points.</li>
     </ol>
     <p>Raccourcis sur l'ordinateur : <kbd>Espace</kbd> ou <kbd>Entrée</kbd> (aucun bouton sélectionné) = étape suivante ; les flèches servent à passer de bouton en bouton. Double-clic sur l'écran = plein écran.</p>
     <div class="two">
@@ -218,24 +233,49 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       <div class="card"><h3>Gérer les joueurs</h3><ul><li>Pseudo déplacé : cliquez sur le pseudo dans la salle d'attente ou la régie → <b>Exclure</b>.</li><li>Téléphone coupé ou page rechargée : le joueur revient tout seul avec ses points (ou rescanne le petit QR code en bas à droite de la TV).</li><li>Page rechargée ou navigateur planté en pleine partie : la partie <b>reprend toute seule</b> sur la même question, chrono et points compris (sauvegarde chaque seconde).</li><li>Ordinateur redémarré : Accueil → <span class="ui">♻️ Reprendre la partie</span> (pendant 6 h).</li></ul></div>
     </div>
     <div class="card"><h3>🎵 Questions blind test</h3><ul>
-      <li>Avant la partie, l'écran « Préparation du blind test » prépare les extraits Deezer et vérifie chaque extrait YouTube <b>et tous les bruitages</b> (« ✓ Bruitages : 7/7 prêts », sinon il indique le son manquant). L'extrait <b>se lance tout seul</b> et dure <b>exactement le temps de réponse</b> (réglage « Temps ») : le chrono démarre quand la musique démarre, la musique s'arrête quand le chrono s'arrête : rien à cliquer. Il est joué par <b>la régie</b> : le son sort de l'ordinateur de l'animateur, donc de ses enceintes ou de la sono qui y est branchée. En mode écran unique (tablette), il sort de la tablette.</li>
+      <li>Avant la partie, l'écran « Vérification des musiques » charge chaque extrait (Deezer, sinon YouTube), remplace ceux qui ne marchent pas, et vérifie aussi <b>tous les bruitages</b> (« ✓ Bruitages : 7/7 prêts », sinon il indique le son manquant). L'extrait <b>se lance tout seul</b> et dure <b>exactement le temps de réponse</b> (réglage « Temps ») : le chrono démarre quand la musique démarre, la musique s'arrête quand le chrono s'arrête : rien à cliquer. Il est joué par <b>la régie</b> : le son sort de l'ordinateur de l'animateur, donc de ses enceintes ou de la sono qui y est branchée. En mode écran unique (tablette), il sort de la tablette.</li>
       <li>🛟 <b>Lecture surveillée</b> : si YouTube met l'extrait en pause, s'arrête trop tôt, repart du début de la vidéo ou reste bloqué en chargement, l'appli relance, recale ou recharge l'extrait toute seule (puis passe au lien de secours). Si le son doit sortir de l'écran casté / de la fenêtre TV et que l'extrait n'y démarre pas en 9 s, ou qu'il y coupe en cours de route, <b>la régie le joue elle-même</b> (le temps restant). L'extrait suivant est mis en mémoire en silence pendant le dévoilement et le classement (une éventuelle pub YouTube passe à ce moment-là, sans le son) : il démarre instantanément. Jamais deux lectures en même temps.</li>
       <li>🎶 <b>Deezer d'abord, YouTube en secours</b> : pour les chansons, l'extrait est joué par <b>Deezer</b> (extrait officiel de 30 s, gratuit, sans compte, aucune publicité) ; « 🎵 Extrait : Deezer » s'affiche dans le coin. Chanson absente de Deezer : l'extrait officiel <b>Apple Music</b> (30 s, sans pub) est essayé (« 🎵 Extrait : Apple Music »). Si aucun des deux n'a démarré au bout de <b>4 secondes</b>, <b>YouTube prend la main</b>. Une pub YouTube éventuelle est jouée <b>en silence</b> et le chrono attend la vraie musique. Le premier des deux qui joue vraiment garde la main : l'autre est coupé, jamais deux musiques en même temps. Deezer ne joue que s'il a la bonne chanson du bon artiste : jamais un autre titre. Pas de Deezer pour les génériques d'émissions, musiques de films, Disney et jeux vidéo : ceux-là passent directement par YouTube.</li>
       <li>🚫 <b>Blind test zéro pub</b> (réglages) : YouTube n'est jamais utilisé. La préparation retire les extraits introuvables sur Deezer / Apple Music ; la partie ne joue que des extraits officiels sans publicité.</li>
       <li>🎧 <b>Catégories blind test</b> : années 60 à 2020, chanson française, pop &amp; rock, rap &amp; RnB, dance &amp; électro, rock &amp; métal, comédies musicales, cinéma &amp; séries, Disney, émissions TV, jeux vidéo, musique classique et <b>spéciales</b> (Noël, été, Eurovision : cochez seulement la sous-catégorie de la saison).</li>
       <li><b>Le chrono démarre quand l'extrait commence vraiment</b> (pas pendant le chargement de la vidéo). En attendant, la TV affiche « 🎵 Ça arrive… » et les téléphones sont verrouillés, puis « 🎵 Écoutez… ».</li>
-      <li>Pas de son ? Vérifiez le volume et la sortie audio de l'ordinateur. Si le navigateur bloque le son (rare : cliquez une fois n'importe où dans la régie en début de soirée), un bouton <span class="ui">▶ Lancer l'extrait</span> apparaît. Si la vidéo ne démarre pas du tout, le chrono part quand même au bout de 15 s. <span class="ui">🔁 Rejouer l'extrait</span> est dans la régie et la télécommande.</li>
+      <li>Pas de son ? Vérifiez le volume et la sortie audio de l'ordinateur. Si le navigateur bloque le son (rare : cliquez une fois n'importe où dans la régie en début de soirée), un bouton <span class="ui">▶ Lancer l'extrait</span> apparaît. Si la vidéo ne démarre pas du tout, le chrono part quand même au bout de 30 s. <span class="ui">🔁 Rejouer l'extrait</span> est dans la régie et la télécommande.</li>
       <li>🎵 <b>Titre seulement</b> : ⚙️ → « Blind test : titre seulement, sans le nom de l'artiste » (à partir de la partie suivante). Les réponses affichent « L'Été indien » au lieu de « L'Été indien — Joe Dassin » ; l'artiste est rappelé au dévoilement. Si deux réponses ont le même titre, l'artiste est gardé pour cette question. Sans effet sur les blind tests films, Disney, jeux vidéo et génériques TV.</li>
       <li>Une fois la réponse dévoilée, la TV montre la vignette du clip. Les téléphones ne reçoivent jamais le lien YouTube (anti-triche).</li>
       <li><b>Son seul</b> : la vidéo n'est jamais affichée, seul le son de l'extrait est joué par l'ordinateur (plus léger et plus fiable). Une note ♪ s'affiche à la place.</li>
-      <li><b>Préparation avant la partie</b> : en cliquant sur <span class="ui">Lancer la partie</span>, une barre de chargement vérifie chaque extrait du blind test. Un lien mort est remplacé par son lien de secours ; un extrait illisible est retiré de la partie. <span class="ui">Passer et lancer la partie</span> permet de démarrer sans attendre.</li>
+      <li><b>Vérification automatique avant la partie</b> : en cliquant sur <span class="ui">Lancer la partie</span> (ou au départ en libre-service), chaque extrait et chaque image sont réellement chargés. Ce qui ne marche pas est <b>remplacé tout seul</b> par une question vérifiée, de même niveau et de même thème si possible. Deux extraits vérifiés restent en réserve : ils prennent la place d'un extrait qui lâcherait pendant la partie. Dans vos propres quiz, la remplaçante vient de la banque. <span class="ui">Lancer sans tout vérifier</span> saute cette étape.</li>
       <li>Pendant la partie, l'extrait suivant est préchargé en arrière-plan : il démarre presque tout de suite.</li>
       <li>Conseil : temps de réponse d'au moins 20 s.</li></ul></div>
     <p class="tip">Réglages utiles (⚙️) : nombre de questions, temps (10 à 60 s), enchaînement automatique (activé d'office), « Question seulement sur la TV (anti-triche) », compter ou non les points de saison.</p>
+    <div class="card"><h3>🎚️ Niveaux de difficulté</h3><ul>
+      <li>⚙️ Réglages (ou télécommande) → <b>Difficulté</b> : <b>Équilibré</b> (par défaut : 35 % de faciles, 40 % de moyennes, 25 % de difficiles), <b>Facile</b>, <b>Moyen</b>, <b>Difficile</b> ou <b>Progressif</b> (du plus facile au plus difficile). Aussi dans <span class="ui">🎛️ Personnaliser</span> sur le projecteur, et dans <span class="ui">⚡ Quiz express</span>.</li>
+      <li>La banque compte 4 977 questions et extraits faciles, 3 819 moyens et 1 769 difficiles. S'il n'y a plus assez de questions jamais posées au niveau choisi dans vos thèmes, la partie est complétée avec le niveau le plus proche.</li>
+      <li>La TV affiche le niveau à côté du numéro de la question. Les points ne changent pas.</li>
+      <li>Sans effet sur vos propres quiz.</li>
+      <li>Les niveaux de départ sont une estimation. <b>🎯 Recaler les niveaux</b> (activé) les corrige tout seul : à partir de 8 réponses reçues sur une question, son niveau suit le taux de bonnes réponses. Avec la ☁️ sauvegarde en ligne connectée, les appareils (PC, projecteur) mettent leurs résultats en commun dans <code>data/niveaux.json</code> : au lancement d'une partie, puis en fin de partie (toutes les 10 min au plus). Un appareil sans sauvegarde connectée profite des résultats des autres, mais n'envoie pas les siens.</li>
+      <li>Projecteur : le niveau de la <b>Partie rapide</b> se choisit sous les deux boutons. Dans <span class="ui">Personnaliser</span>, <b>Vins &amp; alcools</b> est un thème à part, désactivé au départ.</li></ul></div>
+    <div class="card"><h3>🎫 Bingo musical</h3><ul>
+      <li>Accueil → ☰ Plus d'options → <span class="ui">🎫 Bingo musical</span>, <b>Bingo</b> sur le projecteur, ou ⚙️ Réglages → Format → Bingo musical.</li>
+      <li>Chaque joueur reçoit sur son téléphone <b>sa propre grille de titres</b> (3 × 3, 4 × 4 ou 5 × 5). La TV joue les morceaux un par un ; il coche ceux qu'il reconnaît. Le titre s'affiche à la fin de chaque extrait.</li>
+      <li>Trois lots à la suite : <b>une ligne</b> (1 000 points), <b>deux lignes</b> (2 000), <b>carton plein</b> (4 000). Lignes, colonnes et diagonales comptent.</li>
+      <li>Le bouton <b>BINGO !</b> est vérifié automatiquement : les cases doivent être cochées <b>et</b> les morceaux déjà passés. Faux bingo : bouton bloqué pendant les 2 morceaux suivants. Plusieurs gagnants sur le même morceau gagnent tous.</li>
+      <li>La partie s'arrête au carton plein, ou quand tous les morceaux sont passés (20, 35 ou 50 selon la grille).</li></ul></div>
+    <div class="card"><h3>🎲 Formats de jeu</h3><ul>
+      <li>⚙️ Réglages (ou télécommande) → <b>Format</b>, et <span class="ui">🎛️ Personnaliser</span> sur le projecteur :</li>
+      <li><b>4 choix</b> : le format habituel. <b>🔔 Buzzer</b> : le premier à buzzer a 8 s pour répondre ; s'il se trompe, il est hors jeu sur cette question et la main repasse. <b>Varié</b> : mélange 4 choix, buzzer et <b>🔢 estimations</b> (chacun tape un nombre, le plus proche gagne le plus).</li>
+      <li><b>👥 Équipes</b> : chaque joueur choisit ou crée son équipe sur son téléphone, en salle d'attente. Le score est la moyenne des membres. Au buzzer, une erreur met toute l'équipe hors jeu sur la question.</li>
+      <li><b>🔥 Manche finale</b> : les 3 dernières questions comptent double.</li></ul></div>
+    <div class="card"><h3>🛟 En cas de panne</h3><ul>
+      <li><b>L'écran s'éteint</b> : si une 🎛️ télécommande est reliée, elle garde une copie de la partie. Après environ 30 s, elle propose <span class="ui">♻️ Continuer la partie sur cet appareil</span> : même code, mêmes scores, les téléphones reviennent seuls. L'ancien écran, une fois rallumé (Reprendre la partie), devient l'affichage TV.</li>
+      <li><b>Plus d'internet</b> : Accueil → ☰ Plus d'options → <span class="ui">📴 Sans téléphones / sans internet</span>. On répond à voix haute ou sur papier, puis on touche les équipes qui ont trouvé. L'appareil doit avoir déjà ouvert le site une fois avec internet. Sans internet, il n'y a ni musique ni image.</li></ul></div>
+    <div class="card"><h3>🚩 Questions fausses, ♿ confort</h3><ul>
+      <li>Au dévoilement, chaque joueur peut <b>signaler une erreur</b>. Après 2 signalements (1 seul pour les questions les plus récentes), la question est écartée. À trier dans Accueil → ☰ Plus d'options → <span class="ui">🚩 Questions signalées</span>, sur l'appareil qui a animé.</li>
+      <li><b>Mode confort</b> (case sur l'écran d'arrivée du joueur) : question affichée sur son téléphone, texte plus grand, moins d'animations. Les questions et résultats sont aussi annoncés aux lecteurs d'écran. Pour la TV : ⚙️ Réglages → <b>Réduire les animations</b>.</li></ul></div>
     <div class="card"><h3>🎁 Lots à gagner</h3><ul>
       <li>Dans les réglages (⚙️ ou télécommande), rubrique <b>🎁 Lots à gagner</b> : écrivez le lot du 1er, du 2e et du 3e (laissez vide s'il n'y en a pas).</li>
+      <li>Un lot n'est attribué qu'aux 3 joueurs du podium, et seulement s'ils ont marqué des points.</li>
       <li>Les lots s'affichent sur la TV pendant la salle d'attente (« À gagner ce soir »), puis <b>sous chaque marche du podium</b> à la fin. Les gagnants voient aussi « 🎁 Tu remportes… » sur leur téléphone.</li>
-      <li>Loi Évin : pas d'alcool en lot (ni « verre offert », ni bouteille). Préférez un soft, un cocktail sans alcool, une planche, un café gourmand, un goodies…</li></ul></div>
+      </ul></div>
     <div class="card"><h3>🔁 Questions différentes à chaque partie</h3><p>L'appli retient les questions déjà posées sur cet ordinateur : à la partie suivante, elle pioche d'abord dans celles <b>jamais posées</b>, et ne ressort les anciennes (les plus anciennes d'abord) que quand tout le thème a été joué. Un quiz réglé « dans l'ordre » (sans ordre aléatoire) est rejoué tel quel.</p></div>
   </section>
 
@@ -245,12 +285,12 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
     <table>
       <tr><th>Façon</th><th>Comment</th></tr>
       <tr><td>⚡ Quiz express</td><td>Cocher des thèmes (ou un bouton « Années 80 »…), choisir le nombre de questions, <b>Créer le quiz</b>. 🔄 remplace une question, 🗑 la retire. Prêt en 10 secondes.</td></tr>
-      <tr><td>✍️ Écrire mes questions</td><td>Question, bonne réponse, 1 à 3 mauvaises (ou Vrai / Faux), puis <b>Ajouter et continuer</b>. Idéal pour des questions sur le bar ou le quartier.</td></tr>
+      <tr><td>✍️ Écrire mes questions</td><td>Question, bonne réponse, 1 à 3 mauvaises (ou Vrai / Faux), puis <b>Ajouter et continuer</b>. Idéal pour des questions sur vos amis ou vos souvenirs.</td></tr>
       <tr><td>📥 Importer un fichier</td><td>Modèle Excel (CSV point-virgule) ou fichier OpenQuizzDB (JSON).</td></tr>
       <tr><td>🎵 Blind test</td><td>Dans une question, collez un <b>lien YouTube</b> (« Extrait YouTube »), réglez le début (ex. 1:05) ; la durée jouée suit le temps de réponse de la partie. 🎵 <b>Le plus rapide pour un blind test</b> : Mes quiz → <span class="ui">🎵 Blind test YouTube</span> (ou, dans un quiz, <span class="ui">🎵 Ajouter une musique</span>) : collez le lien YouTube, l'appli reconnaît le titre, choisissez la question (titre, film, série, dessin animé, jeu vidéo, artiste) et laissez les mauvaises réponses vides : elles sont choisies automatiquement. 🖼️ <b>Image</b> (tableau, photo) : collez le lien de l'image ou de la page « Fichier: » sur Wikipédia ; elle s'affiche en grand sur la TV (Excel : lien en 9e colonne). Thème intégré <b>Tableaux célèbres</b> : « Quel est ce tableau ? » / « Qui l'a peint ? ». Excel : lien en 7e colonne, début en 8e.</td></tr>
     </table>
-    <p>Ensuite : <b>▶ Jouer ce quiz</b> sur la carte du quiz, ou choisissez-le dans ⚙️ Réglages → Quiz. La banque compte <b>2 367 questions</b> : 10 catégories avec sous-catégories, et 6 <b>Soirées décennies</b> (Années 70 à 2020).</p>
-    <p class="tip">Les quiz sont sauvegardés en ligne et se retrouvent sur tous les appareils du bar une fois le jeton GitHub connecté (voir « Responsable »).</p>
+    <p>Ensuite : <b>▶ Jouer ce quiz</b> sur la carte du quiz, ou choisissez-le dans ⚙️ Réglages → Quiz. La banque compte <b>10 565 questions et extraits</b> : 23 catégories avec sous-catégories, et 6 <b>Soirées décennies</b> (Années 70 à 2020).</p>
+    <p class="tip">Les quiz sont sauvegardés en ligne et se retrouvent sur tous les appareils une fois le jeton GitHub connecté (voir « Responsable »).</p>
   </section>
 
   <section id="saison">
@@ -262,26 +302,21 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       <li><span class="ui">📺 Afficher à l'écran</span> : le classement de la saison passe sur la TV.</li>
       <li>Pendant la préparation de la partie (salle d'attente), la TV affiche aussi automatiquement le <b>top 8 de la saison</b> ; les joueurs déjà connectés ce soir ont un badge « ce soir ».</li>
       <li><span class="ui">Barème</span> : modifier les points ci-dessus. <span class="ui">Nouvelle saison</span> : tout repart à 0, l'ancienne est archivée.</li>
-      <li>Client qui change de téléphone : il retrouve ses points avec son <b>code joueur</b> (page « Classement de la saison » → « J'ai déjà un code joueur »).</li>
+      <li><b>Tes quiz</b> suivent le même code de groupe : créés ou modifiés sur un appareil, ils arrivent sur les autres. Si deux appareils modifient le même quiz, la version la plus récente est gardée.</li>
+      <li><b>🏅 Trophées de saison</b> : roi du blind test, plus moqué de l'année, plus rapide, plus précis, plus longue série, ambianceur… Ils se calculent tout seuls à chaque partie d'au moins 2 joueurs, passent sur la TV en fin de partie et se consultent sur la page Classement. <span class="ui">Afficher à l'écran</span> alterne classement et trophées.</li>
+      <li><b>☁️ Classement en ligne</b> : dans la régie, carte de la saison, <span class="ui">Sauvegarder en ligne</span>. La toute première fois, copier le code SQL proposé et le coller dans Supabase (SQL Editor → New query → Run). Ensuite, choisir un code de groupe et saisir le même sur chaque appareil qui anime. Les points de tous les appareils s'additionnent.</li>
+      <li>Joueur qui change de téléphone : il retrouve ses points avec son <b>code joueur</b> (page « Classement de la saison » → « J'ai déjà un code joueur »).</li>
     </ul>
   </section>
 
-  <section id="evin">
-    <h2><span class="n">7</span>Alcool et loi Évin</h2>
-    <ul>
-      <li><b>Lots</b> : jamais de boisson alcoolisée, et aucun point lié à un achat. La participation est gratuite.</li>
-      <li><b>Mineurs</b> : ils peuvent jouer, mais ne reçoivent jamais d'alcool.</li>
-      <li><b>Thèmes alcool</b> (Vins, Bières & spiritueux, Cocktails) : décochés par défaut, à cocher seulement devant un public majeur.</li>
-      <li><b>Au micro</b> : rester factuel (origine, fabrication). Pas d'incitation à boire, pas de jeux d'alcool, pas de « tournée » en récompense.</li>
-    </ul>
-    <p class="warn">En cas de doute sur un lot ou une animation, demandez au responsable avant la soirée.</p>
-  </section>
+  
 
   <section id="depannage">
     <h2><span class="n">8</span>Dépannage</h2>
     <table>
       <tr><th>Problème</th><th>Solution</th></tr>
-      <tr><td>Un client n'arrive pas à rejoindre</td><td>Vérifier qu'il est sur le Wi-Fi ou en 4G et qu'il tape le bon code. Recharger sa page. Il doit cocher les conditions d'utilisation.</td></tr>
+      <tr><td>Un joueur n'arrive pas à rejoindre</td><td>Vérifier le code, puis patienter : si la connexion directe est bloquée (4G/5G, Wi-Fi isolé), le téléphone passe tout seul par le relais en 3 à 5 secondes. Sinon, ouvrir <a href="test.html">la page de test</a> sur son téléphone. </td></tr>
+      <tr><td>Wi-Fi très filtré (hôtel, école)</td><td>Certains n'autorisent que le port 443. Renseigner <code>RELAIS_SUPABASE</code> dans <code>config.js</code> (gratuit), ou passer en 4G.</td></tr>
       <tr><td>« Page ouverte en local » sur la TV</td><td>Le site est ouvert depuis un fichier : ouvrir l'adresse en github.io.</td></tr>
       <tr><td>La fenêtre écran TV ne s'ouvre pas</td><td>Autoriser les fenêtres pop-up pour le site, puis <span class="ui">📺 Ouvrir l'écran TV</span>.</td></tr>
       <tr><td>Smart TV (Samsung, LG…) : page blanche ou affichage cassé</td><td>Ouvrez l'adresse du site suivie de <b>?diag</b> (ex. <code>https://n3wtonson.github.io/tulasoupas/?diag</code>) dans le navigateur de la TV : la page indique si la TV peut faire tourner le quiz. Si « Connexion téléphones (WebRTC) » est sur ❌, la TV ne peut pas héberger la partie : branchez un Chromecast, une clé Fire TV / Android TV ou un PC avec Chrome. Un cadre rouge en bas de l'écran = erreur : prenez-le en photo pour le support.</td></tr>
@@ -291,9 +326,9 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
       <tr><td>Pas de son sur un blind test</td><td>Le son sort de la régie : vérifier le volume de l'ordinateur et sa sortie audio (enceintes / sono). Bouton <span class="ui">▶ Lancer l'extrait</span> dans la régie si affiché.</td></tr>
       <tr><td>Mauvaise réponse dans une question</td><td>La décision de l'animateur est définitive : annoncer l'erreur, passer, puis corriger la question dans Mes quiz après la soirée.</td></tr>
       <tr><td>« Jeton GitHub expiré »</td><td>Rien n'est perdu. Prévenir le responsable, qui collera un nouveau jeton.</td></tr>
-      <tr><td>Une nouvelle version ne s'affiche pas</td><td>Recharger en forçant : <kbd>Ctrl</kbd> + <kbd>F5</kbd> (ou vider le cache du navigateur).</td></tr>
+      <tr><td>Une nouvelle version ne s'affiche pas</td><td>Le numéro de version est écrit tout en bas de l'accueil. Recharger en forçant : <kbd>Ctrl</kbd> + <kbd>F5</kbd> (ou vider le cache du navigateur).</td></tr>
     </table>
-    <p>Pour tester sans clients : <a href="simulateur.html">simulateur</a> (téléphones virtuels) et <a href="test.html">page de test</a> (connexion, relais réseau).</p>
+    <p>Pour tester sans joueurs : <a href="simulateur.html">simulateur</a> (téléphones virtuels) et <a href="test.html">page de test</a> (connexion, relais réseau).</p>
   </section>
 
   <section id="resp">
@@ -301,8 +336,7 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
     <ul>
       <li><b>Sauvegarde en ligne</b> (une fois par appareil admin) : Mes quiz → <b>Connecter</b> → jeton GitHub « Contents : Read and write », <b>Expiration : No expiration</b>. Le jeton reste sur l'appareil : ne pas le partager.</li>
       <li><b>Mise à jour du site</b> : envoyer les nouveaux fichiers sur GitHub en gardant <code>config.js</code>, puis recharger en forçant.</li>
-      <li><b>Coordonnées de l'organisateur</b> (conditions d'utilisation) : fichier <code>config.js</code>, rubrique ORGANISATEUR.</li>
-      <li><b>PIN de la télécommande</b> : visible dans ⚙️ Réglages. Ne pas le donner aux clients.</li>
+      <li><b>PIN de la télécommande</b> : visible dans ⚙️ Réglages. Ne pas le donner aux joueurs.</li>
     </ul>
   </section>
 
@@ -310,7 +344,7 @@ code{background:rgba(255,255,255,.07);color:#22d3ee;border-radius:5px;padding:0 
 </main>
 <script>
 // cases cochées mémorisées sur cet appareil (confort uniquement)
-const boxes=[...document.querySelectorAll('#checklist input')], KEY='qb_staff_check';
+const boxes=[...document.querySelectorAll('#checklist input')], KEY='qb_check';
 try{ const v=JSON.parse(localStorage.getItem(KEY)||'[]'); boxes.forEach((b,i)=>b.checked=!!v[i]); }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(boxes.map(b=>b.checked))); }catch(e){} };
 boxes.forEach(b=>b.onchange=save);
