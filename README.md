@@ -75,6 +75,7 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **2.9.0** (31/12/2026) : anecdotes sur 1117 questions, 28 questions ajoutées sur les années 2000 et 2010.
 - **2.8.0** (31/12/2026) : moqueries et bravos sous les réponses, réponse affichée 8 s (réglable), anecdotes sur 845 questions (TV et téléphones), 185 extraits difficiles, 145 questions moyennes et difficiles (sport, cinéma, célébrités, BD, langue, pays).
 - **2.7.0** (30/12/2026) : messages de bravo quand une seule personne trouve la bonne réponse (TV, téléphones, acclamations, bilan de fin) ; liste des joueurs les plus rapides avec leur temps à chaque réponse.
 - **2.6.0** (30/12/2026) : secours Deezer pour les extraits qui n'existaient que sur YouTube, vidéos supprimées écartées un mois, 134 questions moyennes et difficiles (Nature, vin et cuisine, musique), questions sensibles au temps datées, rappel de mise à jour après 9 mois.
