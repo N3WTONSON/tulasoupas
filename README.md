@@ -75,6 +75,7 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **3.3.2** (31/12/2026) : mise à jour automatique des pages gardées en mémoire, retour de C'est pas sorcier, Les Guignols et Téléfoot (Deezer), page « Difficulté mesurée ».
 - **3.3.1** (31/12/2026) : plus aucun extrait uniquement sur YouTube (18 remplacés, 2 passés sur Deezer).
 - **3.3.0** (31/12/2026) : volumes des bruitages égalisés, 6 nouveaux sons, extraits en fondu, au même niveau et prolongés pendant la réponse, musique baissée sous les bruitages, tic-tac en blind test, question sur l'artiste, extraits de plus en plus longs, années 2020 plus faciles.
 - **3.2.0** (31/12/2026) : boutons « Soirée simple » (par défaut) et « Soirée complète », réglages rangés en 6 groupes, bilan de fin enrichi (duelliste, votes, menteur).
