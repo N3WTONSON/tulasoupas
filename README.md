@@ -75,6 +75,16 @@ La TV affiche « 🎵 Écoutez… » ; l'extrait est joué par la régie (son de
 ou **Rejoindre une vraie partie**.
 
 ## Versions
+- **3.3.0** (31/12/2026) : volumes des bruitages égalisés, 6 nouveaux sons, extraits en fondu, au même niveau et prolongés pendant la réponse, musique baissée sous les bruitages, tic-tac en blind test, question sur l'artiste, extraits de plus en plus longs, années 2020 plus faciles.
+- **3.2.0** (31/12/2026) : boutons « Soirée simple » (par défaut) et « Soirée complète », réglages rangés en 6 groupes, bilan de fin enrichi (duelliste, votes, menteur).
+- **3.1.1** (31/12/2026) : défi reçu 2 fois au plus par joueur, rendu en cas de déconnexion, impossible entre coéquipiers ; photo gardée avec le texte si l'envoi échoue.
+- **3.1.0** (31/12/2026) : vote « Qui de nous… ? », défi entre deux joueurs, 130 tableaux célèbres en plus, envoi d'anecdote gardé jusqu'à la confirmation, auteurs en veille pris en compte, jokers expliqués.
+- **3.0.1** (31/12/2026) : quiz du groupe annoncé sur la TV, liste des envois (voir, valider, retirer) sur l'écran et la télécommande, retrait par le joueur, photos dans la copie de secours, joker ×2 bloqué en manche finale.
+- **3.0.0** (31/12/2026) : quiz sur votre groupe (anecdotes et photos envoyées par les téléphones), images dévoilées peu à peu, jokers 50/50 et points doublés, anecdotes récentes vérifiées.
+- **2.9.0** (31/12/2026) : anecdotes sur 1117 questions, 28 questions ajoutées sur les années 2000 et 2010.
+- **2.8.0** (31/12/2026) : moqueries et bravos sous les réponses, réponse affichée 8 s (réglable), anecdotes sur 845 questions (TV et téléphones), 185 extraits difficiles, 145 questions moyennes et difficiles (sport, cinéma, célébrités, BD, langue, pays).
+- **2.7.0** (30/12/2026) : messages de bravo quand une seule personne trouve la bonne réponse (TV, téléphones, acclamations, bilan de fin) ; liste des joueurs les plus rapides avec leur temps à chaque réponse.
+- **2.6.0** (30/12/2026) : secours Deezer pour les extraits qui n'existaient que sur YouTube, vidéos supprimées écartées un mois, 134 questions moyennes et difficiles (Nature, vin et cuisine, musique), questions sensibles au temps datées, rappel de mise à jour après 9 mois.
 - **2.5.0** (30/12/2026) : quiz personnels sauvegardés en ligne avec le code de groupe, accueil allégé (questions chargées ensuite, musiques d'ambiance réduites), extraits en panne remplacés, 187 questions de plus pour les décennies 70 à 2010.
 - **2.4.0** (30/12/2026) : trophées de saison, base Supabase gardée éveillée, 455 extraits de plus avec un secours Deezer fixe, 96 questions de plus en Nature, Défi chiffré et Télévision.
 - **2.3.0** (30/12/2026) : classement de saison sauvegardé en ligne (Supabase, chiffré), bilan de fin de partie, réactions emoji sur la TV, tirage plus équilibré, 362 questions et extraits de plus.
